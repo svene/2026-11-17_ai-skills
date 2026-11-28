@@ -5,7 +5,8 @@
 set -euo pipefail
 dir=$1
 # The new pom is inbound-http-jsonapi's, renamed, with only the core dependency.
-mkdir -p "$dir/inbound-kafka/src/main/java"
+mkdir -p "$dir/inbound-kafka/src/main/java" "$dir/inbound-kafka/src/main/resources/META-INF"
+cp "$dir/core/src/main/resources/META-INF/beans.xml" "$dir/inbound-kafka/src/main/resources/META-INF/beans.xml"
 perl -0pe '
   s|<artifactId>inbound-http-jsonapi</artifactId>|<artifactId>inbound-kafka</artifactId>|;
   s|<name>inbound-http-jsonapi</name>|<name>inbound-kafka</name>|;

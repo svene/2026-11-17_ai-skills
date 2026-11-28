@@ -2,6 +2,8 @@
 
 Kafka producers.
 
+**Bean archive:** `outbound-kafka/src/main/resources/META-INF/beans.xml` (copy of `templates/fragments/beans.xml`), or Quarkus won't discover the module's beans.
+
 **Extensions:** `io.quarkus:quarkus-messaging-kafka`, `io.quarkus:quarkus-jackson`.
 
 ```java

@@ -14,6 +14,7 @@ actual=$(git log --reverse --format=%s | sed 's/ (Quarkus .*//')
 p=src/main/java/org/acme/shop
 for f in core/$p/cross/validation/ConstructorValidation.java \
          inbound-kafka/$p/feature/example/ExampleMessageReceiver.java \
+         inbound-kafka/src/main/resources/META-INF/beans.xml \
          inbound-http-json-vm/pom.xml \
          core/$p/feature/example/ExampleGuest.java \
          e2e-playwright/tests/guestbook.spec.ts; do

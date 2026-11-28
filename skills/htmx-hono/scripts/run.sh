@@ -57,6 +57,7 @@ grep -qx "    <module>app-server</module>" "$dir/pom.xml" || die "no '<module>ap
 # The module and its wiring
 mkdir -p "$dir/$m"
 for f in pom.xml package.json package-lock.json tsconfig.json; do put "$m/$f" "$m/$f"; done
+put "$m/beans.xml" "$m/src/main/resources/META-INF/beans.xml"
 frag=$(mktemp)
 echo "    <module>$m</module>" >"$frag"
 insert "$dir/pom.xml" before "    <module>app-server</module>" "$frag"

@@ -1,10 +1,11 @@
 #!/usr/bin/env bash
 # add-rules.sh <project-dir> --package <p>
 #
-# Copies the Triptych ArchUnit rules (TriptychArchitecture, TriptychArchitectureConfig, ArchitectureTest)
+# Copies the Triptych ArchUnit rules (TriptychArchitecture, TriptychArchitectureConfig, ArchitectureTest) and
+# QuarkusConventionsTest (every module but app-server has a beans.xml)
 # into app-server/src/test/java/<package>/devsupport and archunit.properties into
 # app-server/src/test/resources, filling in the root package. Skips every file that already exists and
-# names it. Touches no pom: the archunit-junit5 and jandex entries are added by hand (see SKILL.md).
+# names it. Touches no pom: the archunit-junit5 entries and each module's beans.xml are added by hand (see SKILL.md).
 # Never commits. Needs only bash and sed.
 set -euo pipefail
 
@@ -33,7 +34,7 @@ copy() {
   sed "s|@PACKAGE@|$package|g" "$1" >"$2"
   echo "added: ${2#"$dir"/}"
 }
-for f in TriptychArchitecture TriptychArchitectureConfig ArchitectureTest; do
+for f in TriptychArchitecture TriptychArchitectureConfig ArchitectureTest QuarkusConventionsTest; do
   copy "$templates/devsupport/$f.java" "$target_java/$f.java"
 done
 copy "$templates/archunit.properties" "$dir/app-server/src/test/resources/archunit.properties"

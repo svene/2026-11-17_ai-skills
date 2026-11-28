@@ -42,7 +42,7 @@ A Receiver calls a Handler. A Handler calls SPIs and `cross` code, never another
 
 Coming from the single-module variant, rename Primary Adapter → `*Receiver`, `*Port` → drop it and use the Handler, Secondary Port → `*SPI`. `*Handler` and `*Service` keep their names.
 
-**Rules.** `app-server/src/test/java/<package>/devsupport/` holds `TriptychArchitecture`, `TriptychArchitectureConfig` and `ArchitectureTest`, owned by the project once copied. They check that feature slices are independent, that SPIs are public interfaces, that every role class sits under `feature` or `cross`, and that no `inbound-*` class depends on an SPI. `archunit.properties` sets `archRule.failOnEmptyShould=true`, so a scan that finds nothing fails too. The module graph enforces the rest: `core` cannot see adapters, and adapters cannot see each other.
+**Rules.** `app-server/src/test/java/<package>/devsupport/` holds `TriptychArchitecture`, `TriptychArchitectureConfig` and `ArchitectureTest`, owned by the project once copied. They check that feature slices are independent, that SPIs are public interfaces, that every role class sits under `feature` or `cross`, and that no `inbound-*` class depends on an SPI. `archunit.properties` sets `archRule.failOnEmptyShould=true`, so a scan that finds nothing fails too. The module graph enforces the rest: `core` cannot see adapters, and adapters cannot see each other. Next to them, `QuarkusConventionsTest` checks Quarkus setup rather than architecture: so far, that every module the parent pom lists, except `app-server`, has its `beans.xml`. Add further Quarkus checks there, not to `ArchitectureTest`.
 
 **Tests.** Where a test goes depends on what it checks:
 
@@ -100,6 +100,7 @@ Code shared by two features moves to `cross.<y>`; neither feature imports the ot
 
 - `scripts/run.sh <dir> [--package <p>]`: the fresh branch only. It refuses any other shape.
 - `scripts/add-rules.sh <dir> --package <p>`: copies the rule classes and `archunit.properties` into `app-server`, skipping files that exist. Used by migrate and conformance check. It touches no pom.
-- The pom entries the rules need are in `${CLAUDE_SKILL_DIR}/templates/fragments/`: `parent-properties.xml` (versions), `parent-plugins.xml` (jandex, so CDI beans in module JARs are discovered), the first entry of `parent-dependency-management.xml` and the ArchUnit entry of `app-server-test-dependencies.xml`.
+- The pom entries the rules need are in `${CLAUDE_SKILL_DIR}/templates/fragments/`: `parent-properties.xml` (versions), the first entry of `parent-dependency-management.xml` and the ArchUnit entry of `app-server-test-dependencies.xml`.
+- Every module except `app-server` has `src/main/resources/META-INF/beans.xml` (template: `templates/fragments/beans.xml`), so Quarkus discovers its CDI beans. It works whether Maven or an IDE compiled the module, unlike a `jandex.idx` from `jandex-maven-plugin`, which only a Maven build writes. Don't add that plugin as well: a `jandex.idx` left over from an earlier Maven build can go stale after an IDE rebuild.
 
 Neither script commits.

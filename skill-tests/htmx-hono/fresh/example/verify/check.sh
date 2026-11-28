@@ -5,7 +5,7 @@ set -euo pipefail
 
 p=org/acme/demoapp m=inbound-http-json-vm
 j=$m/src/main/java/$p
-for f in $m/pom.xml $m/package.json $m/package-lock.json $m/tsconfig.json \
+for f in $m/pom.xml $m/src/main/resources/META-INF/beans.xml $m/package.json $m/package-lock.json $m/tsconfig.json \
          $j/cross/htmlrender/{UiResponse,UiRouteName,UiEventName,HtmxHeaders,UiRouteSource,UiRouteReceiver}.java \
          $j/cross/htmlrender/{hx-hono,routes,render,route-types,api}.ts \
          $j/cross/htmlrender/generated/types/{vm-types.d.ts,web-api.ts} \

@@ -23,7 +23,7 @@ The module references below give the extensions, a minimal adapter and the confi
 With `adapter=none` in the arguments (the Setup guide, when the validation skill follows and writes the example consumer itself), do steps 2, 3, 7 and 8 only: the module, wired, with its extensions and no adapter.
 
 1. **Confirm** (skip `from: setup-guide`). Show `<module> in <dir>: extensions <…>, example <Name>Receiver|Service in feature.<x>` and wait for a yes. Pick the feature it serves with the user. On a fresh project that is `feature.example`.
-2. **Module pom.** Create `<module>/pom.xml` like `core/pom.xml`: the same parent, `<artifactId><module></artifactId>`, a dependency on `core` (`${project.groupId}`, version from dependency management), and the extensions from the module reference.
+2. **Module pom.** Create `<module>/pom.xml` like `core/pom.xml`: the same parent, `<artifactId><module></artifactId>`, a dependency on `core` (`${project.groupId}`, version from dependency management), and the extensions from the module reference. Copy `${CLAUDE_SKILL_DIR}/templates/fragments/beans.xml` to `<module>/src/main/resources/META-INF/beans.xml`, so Quarkus discovers the module's beans.
 3. **Wire it.** Add these entries in the parent pom, each placed next to its siblings:
    - `<module><module></module>` before `app-server`
    - a dependency-management entry with `${project.groupId}` / `${project.version}`
@@ -35,5 +35,5 @@ With `adapter=none` in the arguments (the Setup guide, when the validation skill
    - outbound: first the `*SPI` in `core`, then a `*Service` implementing it, then a Handler method that uses the SPI.
 5. **Config.** Add the reference's properties to `app-server/src/main/resources/application.properties`. Where Dev Services provides the backing service, leave its URL unset and say so in a comment.
 6. **Test.** Add a `@QuarkusTest` in `app-server` that exercises the adapter the way the reference describes. Technologies backed by Dev Services need Docker; say so. Plain unit tests in the new module only for logic beyond translating the call (see **Tests** in SKILL.md).
-7. **Verify.** Run `./mvnw verify`. Done when it is green, including `ArchitectureTest`.
+7. **Verify.** Run `./mvnw verify`. Done when it is green, including `ArchitectureTest` and `QuarkusConventionsTest`.
 8. **Report** the module, the wiring, the adapter, the config keys, and any Docker requirement.

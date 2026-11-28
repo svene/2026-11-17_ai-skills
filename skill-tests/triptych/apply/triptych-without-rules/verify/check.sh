@@ -6,6 +6,7 @@ p=org/acme/shop
 for f in app-server/src/test/java/$p/devsupport/TriptychArchitecture.java \
          app-server/src/test/java/$p/devsupport/TriptychArchitectureConfig.java \
          app-server/src/test/java/$p/devsupport/ArchitectureTest.java \
+         app-server/src/test/java/$p/devsupport/QuarkusConventionsTest.java \
          app-server/src/test/resources/archunit.properties; do
   [ -e "$f" ] || { echo "missing $f"; exit 1; }
 done
