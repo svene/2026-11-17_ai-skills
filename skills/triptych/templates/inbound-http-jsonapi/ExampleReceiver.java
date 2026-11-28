@@ -1,13 +1,22 @@
 package @PACKAGE@.feature.example;
 
 import jakarta.inject.Inject;
+import jakarta.ws.rs.Consumes;
 import jakarta.ws.rs.GET;
+import jakarta.ws.rs.POST;
 import jakarta.ws.rs.Path;
 import jakarta.ws.rs.Produces;
 import jakarta.ws.rs.QueryParam;
 import jakarta.ws.rs.core.MediaType;
+import jakarta.ws.rs.core.Response;
 
-/** Inbound adapter of the example slice: translates an HTTP request into a call on {@link ExampleHandler}. */
+import java.util.ArrayList;
+import java.util.List;
+
+/**
+ * Inbound adapter of the example slice: translates HTTP requests into calls on {@link ExampleHandler}.
+ * Invalid input is a 400 with {@code [{"field": ..., "message": ...}]}.
+ */
 @Path("/api/example")
 public class ExampleReceiver {
 
@@ -17,9 +26,52 @@ public class ExampleReceiver {
     public record GreetingJson(String message) {
     }
 
+    /** The wire shape: everything is text, so a non-number count is reported as a violation, not a 400 from Jackson. */
+    public record ExampleJson(String name, String count) {
+    }
+
+    public record AcceptedJson(String message) {
+    }
+
+    public record ViolationJson(String field, String message) {
+    }
+
     @GET
     @Produces(MediaType.APPLICATION_JSON)
     public GreetingJson greet(@QueryParam("name") String name) {
         return new GreetingJson(exampleHandler.greet(name));
+    }
+
+    @POST
+    @Consumes(MediaType.APPLICATION_JSON)
+    @Produces(MediaType.APPLICATION_JSON)
+    public Response accept(ExampleJson request) {
+        if (request == null) {
+            return badRequest(List.of(new ViolationJson("body", "must not be empty")));
+        }
+        // A demo check on plain Strings. The validation skill, applied afterwards, replaces it with Example.parse();
+        // a real feature parses its input into a domain value the same way.
+        List<ViolationJson> violations = new ArrayList<>();
+        String count = request.count() == null ? "" : request.count().strip();
+        if (count.isEmpty()) {
+            violations.add(new ViolationJson("count", "must not be blank"));
+        } else if (!count.matches("[+-]?\\d{1,9}")) {
+            violations.add(new ViolationJson("count", "must be a number"));
+        } else if (Integer.parseInt(count) <= 0) {
+            violations.add(new ViolationJson("count", "must be greater than 0"));
+        }
+        if (request.name() == null || request.name().isBlank()) {
+            violations.add(new ViolationJson("name", "must not be blank"));
+        }
+        if (!violations.isEmpty()) {
+            return badRequest(violations);
+        }
+        return Response.status(Response.Status.CREATED)
+            .entity(new AcceptedJson(exampleHandler.accept(request.name(), Integer.parseInt(count))))
+            .build();
+    }
+
+    private static Response badRequest(List<ViolationJson> violations) {
+        return Response.status(Response.Status.BAD_REQUEST).entity(violations).build();
     }
 }

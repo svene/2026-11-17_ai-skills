@@ -12,4 +12,9 @@ public class ExampleHandler {
     public String greet(String name) {
         return "Hello, " + (name == null || name.isBlank() ? "world" : name.strip());
     }
+
+    /** Relies on ExampleReceiver's checks. The validation skill turns this into accept(Example). */
+    public String accept(String name, int count) {
+        return count + " x " + name;
+    }
 }

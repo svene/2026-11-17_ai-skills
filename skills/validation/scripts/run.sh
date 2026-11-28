@@ -4,7 +4,8 @@
 # Fresh mode: a Triptych project that holds only triptych's example slice gets the validation technique.
 # Runs add-infrastructure.sh, then turns feature.example into the reference for "parse, don't validate":
 #   - core: Example(@NotBlank name, @Positive count) + ParsedExample, ExampleHandler.accept, ExampleTest
-#   - inbound-http-jsonapi: POST /api/example -> 201, or 400 with [{field, message}]
+#   - inbound-http-jsonapi: POST /api/example parses via Example.parse instead of triptych's inline check;
+#     same API: 201, or 400 with [{field, message}]
 #   - inbound-kafka (only if the module exists): ExampleMessageReceiver on topic "example", invalid -> WARN
 #     and skip, unprocessable -> dead-letter queue "example-dlq"; plus a Dev Services test (needs Docker)
 #   - inbound-http-json-vm (only if htmx-hono's guestbook exists): ExampleGuest + ParsedExampleGuest in core,

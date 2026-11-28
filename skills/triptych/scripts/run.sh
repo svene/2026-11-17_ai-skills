@@ -3,7 +3,7 @@
 #
 # Turns a fresh Bare project (parent + app-server, see the bare-project skill) into a Triptych
 # project: adds `core` and `inbound-http-jsonapi` with a domain-free example feature slice
-# (ExampleReceiver -> ExampleHandler), the ArchUnit rules in app-server's devsupport package,
+# (ExampleReceiver -> ExampleHandler: GET and POST /api/example), the ArchUnit rules in app-server's devsupport package,
 # and an Architecture section in README.md. Never commits.
 #   --package  default: the package of app-server's AppServerBootTest
 # Needs only bash, sed and awk.
