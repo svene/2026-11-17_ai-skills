@@ -89,7 +89,7 @@ When the arguments contain a `from: setup-guide; …` line, take `dir=` and `pac
    then `./mvnw verify` in `<dir>`. With `inbound-kafka`, the tests need Docker (Dev Services starts the broker). Done when both commands exit 0. On a failure, show the error and stop.
 5. **Report** what was added:
    - `Example` and `ParsedExample` in `core`
-   - `POST /api/example`: 201 `{"message": "3 x widget"}`, or 400 with the violations
+   - `POST /api/example` parses via `Example.parse` instead of triptych's inline check; the API stays the same: 201 `{"message": "3 x widget"}`, or 400 with the violations
    - the Kafka consumer if there is one: invalid → WARN and skip; null or undeserializable → `example-dlq`
    - the guestbook if there is one: `ExampleGuest` + `ParsedExampleGuest` in `core`, and `POST /action/example/sign` parses the name instead of checking it inline (still 400 with the form's `errors`)
    - the tests and the rule
