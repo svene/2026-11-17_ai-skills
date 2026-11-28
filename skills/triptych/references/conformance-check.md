@@ -4,7 +4,7 @@ For a project that already uses the Triptych architecture. Find every deviation,
 
 ## 1. Make the rules present
 
-If `app-server` lacks any of the three devsupport classes or `archunit.properties`, run `${CLAUDE_SKILL_DIR}/scripts/add-rules.sh <dir> --package <root>`. Add the missing pom entries from `${CLAUDE_SKILL_DIR}/templates/fragments/` (ArchUnit and its version, plus the jandex plugin). Existing rule files stay as they are: the project owns them. Compare them with the templates and report any rule the project has weakened or removed.
+If `app-server` lacks any of the three devsupport classes or `archunit.properties`, run `${CLAUDE_SKILL_DIR}/scripts/add-rules.sh <dir> --package <root>`. Add the missing pom entries from `${CLAUDE_SKILL_DIR}/templates/fragments/` (ArchUnit and its version), and `src/main/resources/META-INF/beans.xml` (template `templates/fragments/beans.xml`) in every module except `app-server` that lacks it. If the parent pom still has `jandex-maven-plugin`, remove it once every module has its `beans.xml`. Existing rule files stay as they are: the project owns them. Compare them with the templates and report any rule the project has weakened or removed.
 
 Done when `ArchitectureTest` exists and runs: surefire reports both test methods.
 
@@ -20,7 +20,8 @@ Run `./mvnw verify`, then walk the checklist. Every item is either a finding or 
 | a module that does not fit `core` / `inbound-<tech>` / `outbound-<tech>` / `app-server`, or one technology spread over two modules | major |
 | `app-server` with main sources | major |
 | an `*API` or `*Port` interface, or a class whose suffix contradicts its role or module | minor |
-| an adapter module that is missing jandex, so its beans are not discovered | major |
+| a module (`core`, `inbound-*`, `outbound-*`) without `META-INF/beans.xml`, so its beans are not discovered | major |
+| `jandex-maven-plugin` still in the parent pom (stale-index risk after IDE rebuilds; `beans.xml` replaces it) | minor |
 | the README has no Architecture section, or its two links are missing or not commit permalinks | minor |
 
 The current README links are in `${CLAUDE_SKILL_DIR}/templates/fragments/readme-architecture.md`.

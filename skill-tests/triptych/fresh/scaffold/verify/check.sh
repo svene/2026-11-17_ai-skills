@@ -15,7 +15,8 @@ for f in core/pom.xml inbound-http-jsonapi/pom.xml \
 done
 grep -q '^archRule.failOnEmptyShould=true$' app-server/src/test/resources/archunit.properties
 [ "$(grep -c '<module>' pom.xml)" -eq 3 ] || { echo "expected modules core, inbound-http-jsonapi, app-server"; exit 1; }
-grep -q 'jandex-maven-plugin' pom.xml || { echo "no jandex plugin"; exit 1; }
+! grep -q 'jandex-maven-plugin' pom.xml || { echo "jandex plugin still present"; exit 1; }
+for m in core inbound-http-jsonapi; do test -f $m/src/main/resources/META-INF/beans.xml || { echo "no beans.xml in $m"; exit 1; }; done
 ! grep -rq '@[A-Z_]*@' pom.xml core inbound-http-jsonapi app-server/src README.md || { echo "unfilled placeholder"; exit 1; }
 grep -q '^## Architecture$' README.md || { echo "README has no Architecture section"; exit 1; }
 grep -q 'quarkus-hexagon-demo-mm-per-tech/blob/[0-9a-f]\{40\}/concepts.md' README.md || { echo "README lacks the concepts.md permalink"; exit 1; }

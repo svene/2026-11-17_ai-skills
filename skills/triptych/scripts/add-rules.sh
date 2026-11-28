@@ -4,7 +4,7 @@
 # Copies the Triptych ArchUnit rules (TriptychArchitecture, TriptychArchitectureConfig, ArchitectureTest)
 # into app-server/src/test/java/<package>/devsupport and archunit.properties into
 # app-server/src/test/resources, filling in the root package. Skips every file that already exists and
-# names it. Touches no pom: the archunit-junit5 and jandex entries are added by hand (see SKILL.md).
+# names it. Touches no pom: the archunit-junit5 entries and each module's beans.xml are added by hand (see SKILL.md).
 # Never commits. Needs only bash and sed.
 set -euo pipefail
 

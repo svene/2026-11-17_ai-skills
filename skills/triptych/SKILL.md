@@ -100,6 +100,7 @@ Code shared by two features moves to `cross.<y>`; neither feature imports the ot
 
 - `scripts/run.sh <dir> [--package <p>]`: the fresh branch only. It refuses any other shape.
 - `scripts/add-rules.sh <dir> --package <p>`: copies the rule classes and `archunit.properties` into `app-server`, skipping files that exist. Used by migrate and conformance check. It touches no pom.
-- The pom entries the rules need are in `${CLAUDE_SKILL_DIR}/templates/fragments/`: `parent-properties.xml` (versions), `parent-plugins.xml` (jandex, so CDI beans in module JARs are discovered), the first entry of `parent-dependency-management.xml` and the ArchUnit entry of `app-server-test-dependencies.xml`.
+- The pom entries the rules need are in `${CLAUDE_SKILL_DIR}/templates/fragments/`: `parent-properties.xml` (versions), the first entry of `parent-dependency-management.xml` and the ArchUnit entry of `app-server-test-dependencies.xml`.
+- Every module except `app-server` has `src/main/resources/META-INF/beans.xml` (template: `templates/fragments/beans.xml`), so Quarkus discovers its CDI beans. It works whether Maven or an IDE compiled the module, unlike a `jandex.idx` from `jandex-maven-plugin`, which only a Maven build writes. Don't add that plugin as well: a `jandex.idx` left over from an earlier Maven build can go stale after an IDE rebuild.
 
 Neither script commits.

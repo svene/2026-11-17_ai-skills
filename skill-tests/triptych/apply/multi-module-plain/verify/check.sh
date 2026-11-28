@@ -16,7 +16,8 @@ if [ -d app-server/src/main/java ] && [ -n "$(find app-server/src/main/java -nam
   echo "app-server still has main sources"; exit 1
 fi
 ! grep -rq '@Disabled' app-server/src/test/java/$p/devsupport || { echo "architecture test still @Disabled"; exit 1; }
-grep -q 'jandex-maven-plugin' pom.xml || { echo "no jandex plugin"; exit 1; }
+! grep -q 'jandex-maven-plugin' pom.xml || { echo "jandex plugin still present"; exit 1; }
+for m in core inbound-http-jsonapi; do test -f $m/src/main/resources/META-INF/beans.xml || { echo "no beans.xml in $m"; exit 1; }; done
 grep -q '^## Architecture$' README.md || { echo "README has no Architecture section"; exit 1; }
 ! git log --format=%s | grep -qiv '^\(Bare project\|skilltest:\)' || { echo "unexpected commit"; exit 1; }
 for t in ArchitectureTest ShopBehaviourCheckTest; do

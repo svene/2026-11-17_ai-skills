@@ -10,8 +10,8 @@ Done when every main class has a planned target: its module, its `feature.<x>` o
 
 ## 2. Stage 1: the frame
 
-1. Add the `core` module (copy `${CLAUDE_SKILL_DIR}/templates/core/pom.xml`, filling `@GROUP_ID@`, `@ARTIFACT_ID@` and `@VERSION@` from the parent). If the project has no `app-server`-style assembly module, decide with the user which existing module becomes it.
-2. Add the pom entries from `${CLAUDE_SKILL_DIR}/templates/fragments/`: the versions, the jandex plugin, ArchUnit in dependency management and in `app-server`'s test dependencies, and `core` in the parent's modules and dependency management and in `app-server`'s dependencies.
+1. Add the `core` module (copy `${CLAUDE_SKILL_DIR}/templates/core/pom.xml`, filling `@GROUP_ID@`, `@ARTIFACT_ID@` and `@VERSION@` from the parent, plus `templates/fragments/beans.xml` as `core/src/main/resources/META-INF/beans.xml`). If the project has no `app-server`-style assembly module, decide with the user which existing module becomes it.
+2. Add the pom entries from `${CLAUDE_SKILL_DIR}/templates/fragments/`: the versions, ArchUnit in dependency management and in `app-server`'s test dependencies, and `core` in the parent's modules and dependency management and in `app-server`'s dependencies.
 3. Run `${CLAUDE_SKILL_DIR}/scripts/add-rules.sh <dir> --package <root>`.
 4. Append `${CLAUDE_SKILL_DIR}/templates/fragments/readme-architecture.md` to `README.md`.
 5. Run `./mvnw verify`. For each failing `ArchitectureTest` method, add JUnit's `@Disabled("TODO triptych migration: <rule> until stage <n>")` to it. Disable only the failing ones. (ArchUnit's `@ArchIgnore` does nothing here, because these are plain JUnit `@Test` methods.)
