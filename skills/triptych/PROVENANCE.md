@@ -5,6 +5,7 @@
   - `@RecordBuilder` is replaced by hand-written withers
   - the JAR filter matches the root package path
   - only the Triptych rules of `ArchitectureTest` are kept
+  - `QuarkusConventionsTest` is new (not in the source repo): it checks every module's `beans.xml`
   - the jandex plugin is replaced by a `META-INF/beans.xml` per module, which also works after an IDE build
   - the custom `dead-letter-or-fail-stop` Kafka failure strategy is replaced by the standard `dead-letter-queue`
 - **Naming table** for the single-module variant: from [svene/2026-07-03_quarkus_triptych-architecture-demo-sm](https://github.com/svene/2026-07-03_quarkus_triptych-architecture-demo-sm/blob/bab55362b7d2d8cbbae539e7e1e8f9ff6e0075af/readme.md#L7-L11) at `bab5536`.

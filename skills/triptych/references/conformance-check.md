@@ -4,9 +4,9 @@ For a project that already uses the Triptych architecture. Find every deviation,
 
 ## 1. Make the rules present
 
-If `app-server` lacks any of the three devsupport classes or `archunit.properties`, run `${CLAUDE_SKILL_DIR}/scripts/add-rules.sh <dir> --package <root>`. Add the missing pom entries from `${CLAUDE_SKILL_DIR}/templates/fragments/` (ArchUnit and its version), and `src/main/resources/META-INF/beans.xml` (template `templates/fragments/beans.xml`) in every module except `app-server` that lacks it. If the parent pom still has `jandex-maven-plugin`, remove it once every module has its `beans.xml`. Existing rule files stay as they are: the project owns them. Compare them with the templates and report any rule the project has weakened or removed.
+If `app-server` lacks any of the four devsupport classes or `archunit.properties`, run `${CLAUDE_SKILL_DIR}/scripts/add-rules.sh <dir> --package <root>`. Add the missing pom entries from `${CLAUDE_SKILL_DIR}/templates/fragments/` (ArchUnit and its version), and `src/main/resources/META-INF/beans.xml` (template `templates/fragments/beans.xml`) in every module except `app-server` that lacks it. If the parent pom still has `jandex-maven-plugin`, remove it once every module has its `beans.xml`. Existing rule files stay as they are: the project owns them. Compare them with the templates and report any rule the project has weakened or removed.
 
-Done when `ArchitectureTest` exists and runs: surefire reports both test methods.
+Done when `ArchitectureTest` and `QuarkusConventionsTest` exist and run: surefire reports both methods of `ArchitectureTest`.
 
 ## 2. Collect findings
 
@@ -15,6 +15,7 @@ Run `./mvnw verify`, then walk the checklist. Every item is either a finding or 
 | Check | Severity |
 |---|---|
 | `ArchitectureTest` failures, one finding per violation | major |
+| `QuarkusConventionsTest` failures, one finding per module | major |
 | `@Disabled` on an architecture test | major |
 | a Handler injecting or calling another Handler | major |
 | a module that does not fit `core` / `inbound-<tech>` / `outbound-<tech>` / `app-server`, or one technology spread over two modules | major |

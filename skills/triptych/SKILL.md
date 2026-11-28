@@ -42,7 +42,7 @@ A Receiver calls a Handler. A Handler calls SPIs and `cross` code, never another
 
 Coming from the single-module variant, rename Primary Adapter → `*Receiver`, `*Port` → drop it and use the Handler, Secondary Port → `*SPI`. `*Handler` and `*Service` keep their names.
 
-**Rules.** `app-server/src/test/java/<package>/devsupport/` holds `TriptychArchitecture`, `TriptychArchitectureConfig` and `ArchitectureTest`, owned by the project once copied. They check that feature slices are independent, that SPIs are public interfaces, that every role class sits under `feature` or `cross`, and that no `inbound-*` class depends on an SPI. `archunit.properties` sets `archRule.failOnEmptyShould=true`, so a scan that finds nothing fails too. The module graph enforces the rest: `core` cannot see adapters, and adapters cannot see each other.
+**Rules.** `app-server/src/test/java/<package>/devsupport/` holds `TriptychArchitecture`, `TriptychArchitectureConfig` and `ArchitectureTest`, owned by the project once copied. They check that feature slices are independent, that SPIs are public interfaces, that every role class sits under `feature` or `cross`, and that no `inbound-*` class depends on an SPI. `archunit.properties` sets `archRule.failOnEmptyShould=true`, so a scan that finds nothing fails too. The module graph enforces the rest: `core` cannot see adapters, and adapters cannot see each other. Next to them, `QuarkusConventionsTest` checks Quarkus setup rather than architecture: so far, that every module the parent pom lists, except `app-server`, has its `beans.xml`. Add further Quarkus checks there, not to `ArchitectureTest`.
 
 **Tests.** Where a test goes depends on what it checks:
 

@@ -5,6 +5,7 @@ set -euo pipefail
 p=org/acme/shop
 for f in core/pom.xml inbound-http-jsonapi/pom.xml \
          app-server/src/test/java/$p/devsupport/ArchitectureTest.java \
+         app-server/src/test/java/$p/devsupport/QuarkusConventionsTest.java \
          app-server/src/test/resources/archunit.properties; do
   [ -e "$f" ] || { echo "missing $f"; exit 1; }
 done
@@ -20,6 +21,6 @@ fi
 for m in core inbound-http-jsonapi; do test -f $m/src/main/resources/META-INF/beans.xml || { echo "no beans.xml in $m"; exit 1; }; done
 grep -q '^## Architecture$' README.md || { echo "README has no Architecture section"; exit 1; }
 ! git log --format=%s | grep -qiv '^\(Bare project\|skilltest:\)' || { echo "unexpected commit"; exit 1; }
-for t in ArchitectureTest ShopBehaviourCheckTest; do
+for t in ArchitectureTest QuarkusConventionsTest ShopBehaviourCheckTest; do
   grep -q 'Tests run: [1-9].*Failures: 0, Errors: 0, Skipped: 0' app-server/target/surefire-reports/*"$t".txt || { echo "$t did not run cleanly"; exit 1; }
 done

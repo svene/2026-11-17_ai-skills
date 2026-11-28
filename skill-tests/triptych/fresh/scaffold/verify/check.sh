@@ -10,6 +10,7 @@ for f in core/pom.xml inbound-http-jsonapi/pom.xml \
          app-server/src/test/java/$p/devsupport/TriptychArchitecture.java \
          app-server/src/test/java/$p/devsupport/TriptychArchitectureConfig.java \
          app-server/src/test/java/$p/devsupport/ArchitectureTest.java \
+         app-server/src/test/java/$p/devsupport/QuarkusConventionsTest.java \
          app-server/src/test/resources/archunit.properties; do
   [ -e "$f" ] || { echo "missing $f"; exit 1; }
 done
@@ -23,6 +24,6 @@ grep -q 'quarkus-hexagon-demo-mm-per-tech/blob/[0-9a-f]\{40\}/concepts.md' READM
 grep -q 'triptych-architecture-demo-sm/blob/[0-9a-f]\{40\}/readme.md#L7-L11' README.md || { echo "README lacks the naming permalink"; exit 1; }
 # The skill never commits: only the Bare commit and the runner's own snapshots.
 ! git log --format=%s | grep -qiv '^\(Bare project\|skilltest:\)' || { echo "unexpected commit"; exit 1; }
-for t in ArchitectureTest ExampleReceiverTest; do
+for t in ArchitectureTest QuarkusConventionsTest ExampleReceiverTest; do
   grep -q 'Tests run: [1-9].*Failures: 0, Errors: 0' app-server/target/surefire-reports/*"$t".txt || { echo "$t did not run"; exit 1; }
 done
