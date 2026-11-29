@@ -8,6 +8,7 @@ for f in core/pom.xml inbound-http-jsonapi/pom.xml \
          core/src/main/java/$p/feature/example/Example.java \
          inbound-http-jsonapi/src/main/java/$p/feature/example/ExampleReceiver.java \
          inbound-http-jsonapi/src/main/java/$p/cross/jsonapi/ViolationJson.java \
+         inbound-http-jsonapi/src/main/java/$p/cross/jsonapi/BadRequest.java \
          app-server/src/test/java/$p/feature/example/ExampleReceiverTest.java \
          app-server/src/test/java/$p/devsupport/TriptychArchitecture.java \
          app-server/src/test/java/$p/devsupport/TriptychArchitectureConfig.java \
@@ -24,6 +25,8 @@ grep -q 'EXAMPLE_PROCESSING' $e/ExampleHandler.java || { echo "no EXAMPLE_PROCES
 for l in EXAMPLE_RECEIVED EXAMPLE_INVALID; do
   grep -q "$l" inbound-http-jsonapi/src/main/java/$p/feature/example/ExampleReceiver.java || { echo "no $l"; exit 1; }
 done
+grep -q 'BadRequest.of(LOG, "EXAMPLE_INVALID"' inbound-http-jsonapi/src/main/java/$p/feature/example/ExampleReceiver.java \
+  || { echo "receiver does not answer 400 via BadRequest.of"; exit 1; }
 grep -q 'Tests run: 7, Failures: 0, Errors: 0' app-server/target/surefire-reports/*ExampleReceiverTest.txt \
   || { echo "ExampleReceiverTest did not run its 7 tests"; exit 1; }
 grep -q '^archRule.failOnEmptyShould=true$' app-server/src/test/resources/archunit.properties

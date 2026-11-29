@@ -6,7 +6,7 @@ so the user can commit between stages. Never commit yourself.
 
 ## Stage 1: the infrastructure
 
-**Confirm** with one line: `Validation infrastructure in <dir>: ConstructorValidation, FieldViolation, quarkus-hibernate-validator in core, the boundary mappers (ViolationJson, FormErrors), ValidationArchitectureTest, README link, package <p>`.
+**Confirm** with one line: `Validation infrastructure in <dir>: ConstructorValidation, FieldViolation, quarkus-hibernate-validator in core, the boundary mappers (ViolationJson, BadRequest, FormErrors), ValidationArchitectureTest, README link, package <p>`.
 
 Run `${CLAUDE_SKILL_DIR}/scripts/add-infrastructure.sh <dir> [--package <p>]`, then `./mvnw verify`.
 
@@ -38,7 +38,8 @@ Done when the build is green and `ValidationArchitectureTest` ran.
    - Log `<OP>_RECEIVED`.
    - Switch on `parse()`. The invalid branch follows the boundary's reference in `boundaries/`, and maps the
      violations through the module's shared mapper (`ViolationJson.of`, `FormErrors.of`, `FieldViolation.of`).
-     A Receiver that has its own `ViolationJson` or mapping code switches to the shared one.
+     A Receiver that has its own `ViolationJson` or mapping code switches to the shared one, and a JSON API
+     Receiver that builds its own 400 switches to `BadRequest.of(LOG, "<OP>_INVALID", …)`.
    - If an exception mapper for `ConstraintViolationException` now has no other user, tell the user. Don't
      remove it unasked.
 6. **Tests.**

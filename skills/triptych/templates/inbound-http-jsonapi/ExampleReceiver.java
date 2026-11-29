@@ -1,5 +1,6 @@
 package @PACKAGE@.feature.example;
 
+import @PACKAGE@.cross.jsonapi.BadRequest;
 import @PACKAGE@.cross.jsonapi.ViolationJson;
 import jakarta.inject.Inject;
 import jakarta.ws.rs.Consumes;
@@ -49,7 +50,7 @@ public class ExampleReceiver {
     public Response accept(ExampleJson request) {
         LOG.infof("EXAMPLE_RECEIVED %s", request);
         if (request == null) {
-            return badRequest(List.of(new ViolationJson("body", "must not be empty")));
+            return BadRequest.of(LOG, "EXAMPLE_INVALID", List.of(new ViolationJson("body", "must not be empty")));
         }
         // A demo check on plain Strings. The validation skill, applied afterwards, replaces it with Example.parse();
         // a real feature parses its input into a domain value the same way.
@@ -66,15 +67,10 @@ public class ExampleReceiver {
             violations.add(new ViolationJson("name", "must not be blank"));
         }
         if (!violations.isEmpty()) {
-            return badRequest(violations);
+            return BadRequest.of(LOG, "EXAMPLE_INVALID", violations);
         }
         return Response.status(Response.Status.CREATED)
             .entity(new AcceptedJson(exampleHandler.accept(new Example(request.name(), Integer.parseInt(count)))))
             .build();
-    }
-
-    private static Response badRequest(List<ViolationJson> violations) {
-        LOG.warnf("EXAMPLE_INVALID %s", violations);
-        return Response.status(Response.Status.BAD_REQUEST).entity(violations).build();
     }
 }

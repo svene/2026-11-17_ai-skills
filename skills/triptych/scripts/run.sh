@@ -80,6 +80,7 @@ put inbound-http-jsonapi/pom.xml inbound-http-jsonapi/pom.xml
 for m in core inbound-http-jsonapi; do put fragments/beans.xml "$m/src/main/resources/META-INF/beans.xml"; done
 put inbound-http-jsonapi/ExampleReceiver.java "inbound-http-jsonapi/src/main/java/$pkg_path/feature/example/ExampleReceiver.java"
 put inbound-http-jsonapi/cross/ViolationJson.java "inbound-http-jsonapi/src/main/java/$pkg_path/cross/jsonapi/ViolationJson.java"
+put inbound-http-jsonapi/cross/BadRequest.java "inbound-http-jsonapi/src/main/java/$pkg_path/cross/jsonapi/BadRequest.java"
 put app-server/ExampleReceiverTest.java "app-server/src/test/java/$pkg_path/feature/example/ExampleReceiverTest.java"
 for f in TriptychArchitecture TriptychArchitectureConfig ArchitectureTest QuarkusConventionsTest; do
   put "app-server/devsupport/$f.java" "app-server/src/test/java/$pkg_path/devsupport/$f.java"

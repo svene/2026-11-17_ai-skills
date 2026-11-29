@@ -5,7 +5,7 @@
 #   - ConstructorValidation and FieldViolation (a violation as field + message) in core's cross.validation package
 #   - quarkus-hibernate-validator in core/pom.xml
 #   - the shared mappers of the invalid branch, for each module that exists: cross.jsonapi.ViolationJson with
-#     of(violations) in inbound-http-jsonapi, cross.htmlrender.FormErrors in inbound-http-json-vm
+#     of(violations) and cross.jsonapi.BadRequest (logs <OP>_INVALID, answers 400) in inbound-http-jsonapi, cross.htmlrender.FormErrors in inbound-http-json-vm
 #   - ValidationArchitectureTest (rule: inbound modules construct Parsed* types only through parse())
 #     and archunit.properties with failOnEmptyShould=true in app-server
 #   - the validation.md link in README.md's "## Architecture" section
@@ -55,6 +55,7 @@ if [ -f "$dir/inbound-http-jsonapi/pom.xml" ]; then
   f=inbound-http-jsonapi/src/main/java/$pkg_path/cross/jsonapi/ViolationJson.java
   put inbound-http-jsonapi/cross/ViolationJson.java "$f"
   grep -q 'static List<ViolationJson> of(' "$dir/$f" || echo "note: $f has no of(violations); copy it from the template"
+  put inbound-http-jsonapi/cross/BadRequest.java "$(dirname "$f")/BadRequest.java"
   mappers+=("$dir/$(dirname "$f")")
 fi
 if [ -f "$dir/inbound-http-json-vm/pom.xml" ]; then
