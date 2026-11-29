@@ -8,7 +8,7 @@ Invoke a skill as `/seswdevskills:<skill>`, or simply ask for what you want ("st
 
 ### Starting a new project
 
-In an empty directory, run **`/seswdevskills:setup-guide`**. It asks every question at once: group ID, artifact ID, Java package (suggested from the two), and yes or no for Kafka, htmx + Hono, validation and Playwright (Playwright only after a yes to htmx + Hono). It shows the plan once and, after your yes, runs the chain with one git commit per step:
+In an empty directory, run **`/seswdevskills:setup-guide`**. It asks every question at once: group ID, artifact ID, Java package (suggested from the two; a name without the group ID prefix is appended to the group ID), and yes or no for Kafka, htmx + Hono, validation and Playwright (Playwright only after a yes to htmx + Hono). It shows the plan once and, after your yes, runs the chain with one git commit per step:
 
 ```text
 bare-project → triptych → Kafka module → htmx-hono → validation → playwright

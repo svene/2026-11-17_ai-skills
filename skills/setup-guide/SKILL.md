@@ -28,7 +28,7 @@ The fixed, ordered chain. Order matters: each step adapts to what earlier steps 
 2. **Ask everything.** Collect every answer before writing anything. Ask each question below unless the arguments already answer it; a default is offered as the suggested answer, never applied without asking:
    - **artifact ID**: default the directory name
    - **group ID**: no default
-   - **Java package** (the root package every module's code lives under): suggest `<groupId>.<artifactId without non-alphanumerics, lower-cased>`, computed from the two answers above. Accept the suggestion or any dot-separated Java identifiers (`org.acme.shop`); ask again on anything else
+   - **Java package** (the root package every module's code lives under): ask it as its own question, after artifact ID and group ID are answered, never folded into another question. Suggest `<groupId>.<artifactId without non-alphanumerics, lower-cased>`. An answer that starts with `<groupId>.` is the whole package; any other answer is appended to the group ID (`shop` with group ID `org.acme` gives `org.acme.shop`). The result must be dot-separated Java identifiers; ask again otherwise. The confirm screen shows the resulting package
    - **yes/no, no defaults**: each "Asked as" question of the table, in order; Playwright only after a yes to htmx + Hono (a no there means no Playwright)
 
    Done when every input has an answer.
