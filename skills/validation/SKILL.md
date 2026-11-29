@@ -61,6 +61,11 @@ Only the invalid branch differs between kinds of boundary. Read the reference fo
 
 400 (not 422) is the status for invalid input on every HTTP boundary.
 
+Every boundary maps the violations through one shared class, never through code in the Receiver:
+core's `cross.validation.FieldViolation.of(violations)` (field = the last node of the property path, sorted by
+field, then message), and on top of it `cross.jsonapi.ViolationJson.of` in `inbound-http-jsonapi` and
+`cross.htmlrender.FormErrors.of` in `inbound-http-json-vm`.
+
 ## Inputs
 
 | Input | Default |
@@ -102,7 +107,7 @@ When the arguments contain a `from: setup-guide; …` line, take `dir=` and `pac
 ## Scripts
 
 - `scripts/run.sh <dir> [--package <p>]`: the fresh mode only. It refuses any other shape. It runs `add-infrastructure.sh`, then rewrites `feature.example` from `${CLAUDE_SKILL_DIR}/templates/`, including Kafka's consumer and htmx-hono's guestbook when their modules exist.
-- `scripts/add-infrastructure.sh <dir> [--package <p>]`: `ConstructorValidation`, `quarkus-hibernate-validator` in `core`, `ValidationArchitectureTest` and `archunit.properties`, and the README link. It skips every piece that is already there and touches no endpoint. It is used by all three modes.
+- `scripts/add-infrastructure.sh <dir> [--package <p>]`: `ConstructorValidation`, `FieldViolation`, `quarkus-hibernate-validator` in `core`, the boundary mappers (`ViolationJson`, `FormErrors`) for the modules that exist, `ValidationArchitectureTest` and `archunit.properties`, and the README link. It skips every piece that is already there and touches no endpoint. It is used by all three modes.
 - `templates/fragments/kafka-application.properties`: the channel configuration of a consumer with a dead-letter queue (`@PACKAGE@` is the root package).
 
 Neither script commits.

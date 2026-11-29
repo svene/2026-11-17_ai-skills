@@ -11,6 +11,7 @@ Kafka cases exist only if `inbound-kafka` does. Without it, the skill is HTTP-on
 consumer, ask which of these applies, and show 1 and 2 as the default:
 
 1. **Invalid** (well-formed, but `parse()` returns `Invalid`): log `<OP>_INVALID` at WARN with the violations
+   (`FieldViolation.of(invalid.violations())`, the same field names as the HTTP boundaries)
    and topic/partition/offset when the consumer has them, then **skip**. Never retry: a retry would not make it valid.
 2. **Unprocessable** (not deserializable, a tombstone, or a structure the Receiver cannot read, such as a missing
    list): goes to the **dead-letter topic** `<topic>-dlq`, which keeps the payload for replay.

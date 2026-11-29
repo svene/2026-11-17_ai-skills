@@ -6,11 +6,13 @@
 #   - core: triptych's plain Example record gets @NotBlank name, @Positive count and parse() + ParsedExample,
 #     ExampleTest; ExampleHandler stays as triptych wrote it
 #   - inbound-http-jsonapi: POST /api/example parses via Example.parse instead of triptych's inline check;
-#     same API: 201, or 400 with [{field, message}]; triptych's ExampleReceiverTest covers it unchanged
+#     same API: 201, or 400 with [{field, message}] via the shared cross.jsonapi.ViolationJson.of;
+#     triptych's ExampleReceiverTest covers it unchanged
 #   - inbound-kafka (only if the module exists): ExampleMessageReceiver on topic "example", invalid -> WARN
 #     and skip, unprocessable -> dead-letter queue "example-dlq"; plus a Dev Services test (needs Docker)
 #   - inbound-http-json-vm (only if htmx-hono's guestbook exists): htmx-hono's plain ExampleGuest gets @NotBlank
-#     and parse() + ParsedExampleGuest; ExampleActionResource parses the form -> 204, or 400 with errors;
+#     and parse() + ParsedExampleGuest; ExampleActionResource parses the form -> 204, or 400 with errors from
+#     the shared cross.htmlrender.FormErrors;
 #     ExampleGuestbookHandler stays as htmx-hono wrote it
 # Never commits.
 #   --package  default: the package of app-server's AppServerBootTest
@@ -56,6 +58,9 @@ add_dep "$dir/core/pom.xml" org.junit.jupiter junit-jupiter test
 add_dep "$dir/core/pom.xml" org.assertj assertj-core test
 
 put inbound-http-jsonapi/ExampleReceiver.java "inbound-http-jsonapi/src/main/java/$example/ExampleReceiver.java" force
+# add-infrastructure.sh kept triptych's plain ViolationJson; it gains of(violations).
+put inbound-http-jsonapi/cross/ViolationJson.java \
+  "inbound-http-jsonapi/src/main/java/$pkg_path/cross/jsonapi/ViolationJson.java" force
 
 kafka=""
 if [ -f "$dir/inbound-kafka/pom.xml" ]; then

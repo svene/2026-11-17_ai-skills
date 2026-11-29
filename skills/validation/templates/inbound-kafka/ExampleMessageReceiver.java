@@ -1,16 +1,15 @@
 package @PACKAGE@.feature.example;
 
 import @PACKAGE@.cross.messaging.UnprocessableMessageException;
+import @PACKAGE@.cross.validation.FieldViolation;
 import io.smallrye.reactive.messaging.annotations.Blocking;
 import jakarta.enterprise.context.ApplicationScoped;
 import jakarta.inject.Inject;
-import jakarta.validation.ConstraintViolation;
 import org.eclipse.microprofile.faulttolerance.Retry;
 import org.eclipse.microprofile.reactive.messaging.Incoming;
 import org.jboss.logging.Logger;
 
 import java.time.temporal.ChronoUnit;
-import java.util.stream.Collectors;
 
 /**
  * Inbound adapter of the example slice for topic "example" (channel "example-in"). Three outcomes:
@@ -40,7 +39,7 @@ public class ExampleMessageReceiver {
         rejectUnprocessable(message);
         switch (Example.parse(message.name(), message.count())) {
             case Example example -> exampleHandler.accept(example);
-            case ParsedExample.Invalid invalid -> LOG.warnf("EXAMPLE_INVALID %s: %s", message, messages(invalid));
+            case ParsedExample.Invalid invalid -> LOG.warnf("EXAMPLE_INVALID %s: %s", message, FieldViolation.of(invalid.violations()));
         }
     }
 
@@ -48,12 +47,5 @@ public class ExampleMessageReceiver {
         if (message == null) {
             throw new UnprocessableMessageException("null payload (tombstone)");
         }
-    }
-
-    private static String messages(ParsedExample.Invalid invalid) {
-        return invalid.violations().stream()
-            .map(v -> v.getPropertyPath() + " " + v.getMessage())
-            .sorted()
-            .collect(Collectors.joining(", "));
     }
 }

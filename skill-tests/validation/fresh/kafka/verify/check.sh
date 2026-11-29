@@ -13,6 +13,7 @@ for f in $k/feature/example/ExampleMessage.java \
   [ -e "$f" ] || { echo "missing $f"; exit 1; }
 done
 r=$k/feature/example/ExampleMessageReceiver.java
+grep -q 'FieldViolation.of(invalid.violations())' "$r" || { echo "Kafka receiver does not map via FieldViolation.of"; exit 1; }
 grep -q 'Example.parse(' $r || { echo "consumer does not parse"; exit 1; }
 grep -q 'abortOn = UnprocessableMessageException.class' $r || { echo "@Retry does not abort on unprocessable"; exit 1; }
 grep -q 'EXAMPLE_RECEIVED' $r && grep -q 'EXAMPLE_INVALID' $r || { echo "consumer logging conventions"; exit 1; }

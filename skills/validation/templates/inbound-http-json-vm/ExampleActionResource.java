@@ -1,12 +1,11 @@
 package @PACKAGE@.feature.example;
 
+import @PACKAGE@.cross.htmlrender.FormErrors;
 import @PACKAGE@.cross.htmlrender.HtmxHeaders;
 import @PACKAGE@.cross.htmlrender.UiEventName;
 import @PACKAGE@.cross.htmlrender.UiResponse;
 import @PACKAGE@.cross.htmlrender.UiRouteName;
 import jakarta.inject.Inject;
-import jakarta.validation.ConstraintViolation;
-import jakarta.validation.Path.Node;
 import jakarta.ws.rs.Consumes;
 import jakarta.ws.rs.FormParam;
 import jakarta.ws.rs.POST;
@@ -16,10 +15,7 @@ import jakarta.ws.rs.core.MediaType;
 import jakarta.ws.rs.core.Response;
 import org.jboss.logging.Logger;
 
-import java.util.Comparator;
-import java.util.LinkedHashMap;
 import java.util.Map;
-import java.util.Set;
 
 /**
  * The example slice's mutations. The form's text becomes an {@link ExampleGuest} only through
@@ -48,7 +44,7 @@ public class ExampleActionResource {
 					.build();
 			}
 			case ParsedExampleGuest.Invalid invalid -> {
-				Map<String, String> errors = errors(invalid.violations());
+				Map<String, String> errors = FormErrors.of(invalid.violations());
 				LOG.warnf("EXAMPLE_GUEST_INVALID %s", errors);
 				var form = new ExampleSignFormVM(name == null ? "" : name, errors);
 				yield Response.status(Response.Status.BAD_REQUEST)
@@ -56,22 +52,5 @@ public class ExampleActionResource {
 					.build();
 			}
 		};
-	}
-
-	/** Field (the last node of the property path) to message; the first message by sort order per field. */
-	private static Map<String, String> errors(Set<? extends ConstraintViolation<?>> violations) {
-		Map<String, String> errors = new LinkedHashMap<>();
-		violations.stream()
-			.sorted(Comparator.comparing((ConstraintViolation<?> v) -> field(v)).thenComparing(ConstraintViolation::getMessage))
-			.forEach(v -> errors.putIfAbsent(field(v), v.getMessage()));
-		return errors;
-	}
-
-	private static String field(ConstraintViolation<?> violation) {
-		String field = "";
-		for (Node node : violation.getPropertyPath()) {
-			field = node.getName();
-		}
-		return field;
 	}
 }

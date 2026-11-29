@@ -12,6 +12,13 @@ for f in core/src/main/java/$p/cross/validation/ConstructorValidation.java \
 done
 grep -q '<artifactId>quarkus-hibernate-validator</artifactId>' core/pom.xml || { echo "core lacks quarkus-hibernate-validator"; exit 1; }
 grep -q 'sealed interface ParsedExample permits Example, ParsedExample.Invalid' core/src/main/java/$p/feature/example/ParsedExample.java
+# The violation mapping is shared, not in the receiver.
+grep -q 'public record FieldViolation' core/src/main/java/$p/cross/validation/FieldViolation.java || { echo "no FieldViolation"; exit 1; }
+grep -q 'static List<ViolationJson> of(' inbound-http-jsonapi/src/main/java/$p/cross/jsonapi/ViolationJson.java \
+  || { echo "ViolationJson lacks of(violations)"; exit 1; }
+grep -q 'ViolationJson.of(invalid.violations())' inbound-http-jsonapi/src/main/java/$p/feature/example/ExampleReceiver.java \
+  || { echo "receiver does not map via ViolationJson.of"; exit 1; }
+! grep -rq 'getPropertyPath\|record ViolationJson' inbound-http-jsonapi/src/main/java/$p/feature || { echo "violation mapping in a receiver"; exit 1; }
 grep -q 'Example.parse(' inbound-http-jsonapi/src/main/java/$p/feature/example/ExampleReceiver.java || { echo "receiver does not parse"; exit 1; }
 ! grep -rEq '^[[:space:]]*@Valid\b|[(,][[:space:]]*@Valid\b' inbound-http-jsonapi/src || { echo "@Valid at the boundary"; exit 1; }
 grep -q 'public record Example(@NotBlank String name, @Positive int count)' core/src/main/java/$p/feature/example/Example.java \

@@ -84,7 +84,7 @@ When the arguments contain a `from: setup-guide; …` line, take `dir=` and `pac
    ${CLAUDE_SKILL_DIR}/scripts/run.sh <dir> [--package <p>]
    ```
    then `./mvnw verify` in `<dir>`. Done when both exit 0. On a failure, show the error and stop.
-4. **Report** what was added: the modules, the `feature.example` slice (`ExampleReceiver` → `ExampleHandler`, which takes a plain `Example(name, count)` record and logs `EXAMPLE_RECEIVED`/`EXAMPLE_INVALID`/`EXAMPLE_PROCESSING`, `GET /api/example?name=…`, and `POST /api/example` with `{name, count}` → 201, or 400 with `[{field, message}]` from an inline demo check), the rules, and the README section. Mention that `feature.example` exists only as a pattern to copy and can be deleted once a real feature exists.
+4. **Report** what was added: the modules, the `feature.example` slice (`ExampleReceiver` → `ExampleHandler`, which takes a plain `Example(name, count)` record and logs `EXAMPLE_RECEIVED`/`EXAMPLE_INVALID`/`EXAMPLE_PROCESSING`, `GET /api/example?name=…`, and `POST /api/example` with `{name, count}` → 201, or 400 with `[{field, message}]` (the shared `cross.jsonapi.ViolationJson`) from an inline demo check), the rules, and the README section. Mention that `feature.example` exists only as a pattern to copy and can be deleted once a real feature exists.
 
 ## Feature slices
 

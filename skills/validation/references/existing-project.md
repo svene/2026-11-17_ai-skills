@@ -6,13 +6,16 @@ so the user can commit between stages. Never commit yourself.
 
 ## Stage 1: the infrastructure
 
-**Confirm** with one line: `Validation infrastructure in <dir>: ConstructorValidation, quarkus-hibernate-validator in core, ValidationArchitectureTest, README link, package <p>`.
+**Confirm** with one line: `Validation infrastructure in <dir>: ConstructorValidation, FieldViolation, quarkus-hibernate-validator in core, the boundary mappers (ViolationJson, FormErrors), ValidationArchitectureTest, README link, package <p>`.
 
 Run `${CLAUDE_SKILL_DIR}/scripts/add-infrastructure.sh <dir> [--package <p>]`, then `./mvnw verify`.
 
 The rule may already fail, if an inbound class constructs a type that implements an interface whose name starts
 with `Parsed`. That can only be a type the project made itself; show the violations and ask whether to fix them
 first (stage 2) or rename the interface. Don't disable the rule.
+
+If the script notes that an existing `cross/jsonapi/ViolationJson.java` has no `of(violations)`, add it from
+`templates/inbound-http-jsonapi/cross/ViolationJson.java`.
 
 Done when the build is green and `ValidationArchitectureTest` ran.
 
@@ -33,7 +36,9 @@ Done when the build is green and `ValidationArchitectureTest` ran.
 5. **The Receiver.**
    - The DTO stays the wire format. Remove its constraint annotations and the `@Valid` on the parameter.
    - Log `<OP>_RECEIVED`.
-   - Switch on `parse()`. The invalid branch follows the boundary's reference in `boundaries/`.
+   - Switch on `parse()`. The invalid branch follows the boundary's reference in `boundaries/`, and maps the
+     violations through the module's shared mapper (`ViolationJson.of`, `FormErrors.of`, `FieldViolation.of`).
+     A Receiver that has its own `ViolationJson` or mapping code switches to the shared one.
    - If an exception mapper for `ConstraintViolationException` now has no other user, tell the user. Don't
      remove it unasked.
 6. **Tests.**
