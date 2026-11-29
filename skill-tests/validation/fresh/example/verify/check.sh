@@ -18,7 +18,10 @@ grep -q 'static List<ViolationJson> of(' inbound-http-jsonapi/src/main/java/$p/c
   || { echo "ViolationJson lacks of(violations)"; exit 1; }
 grep -q 'ViolationJson.of(invalid.violations())' inbound-http-jsonapi/src/main/java/$p/feature/example/ExampleReceiver.java \
   || { echo "receiver does not map via ViolationJson.of"; exit 1; }
-! grep -rq 'getPropertyPath\|record ViolationJson' inbound-http-jsonapi/src/main/java/$p/feature || { echo "violation mapping in a receiver"; exit 1; }
+grep -q 'BadRequest.of(LOG, "EXAMPLE_INVALID", ViolationJson.of(invalid.violations()))' inbound-http-jsonapi/src/main/java/$p/feature/example/ExampleReceiver.java \
+  || { echo "receiver does not answer 400 via BadRequest.of"; exit 1; }
+[ -f inbound-http-jsonapi/src/main/java/$p/cross/jsonapi/BadRequest.java ] || { echo "missing BadRequest"; exit 1; }
+! grep -rq 'getPropertyPath\|record ViolationJson\|Response.Status.BAD_REQUEST' inbound-http-jsonapi/src/main/java/$p/feature || { echo "violation mapping in a receiver"; exit 1; }
 grep -q 'Example.parse(' inbound-http-jsonapi/src/main/java/$p/feature/example/ExampleReceiver.java || { echo "receiver does not parse"; exit 1; }
 ! grep -rEq '^[[:space:]]*@Valid\b|[(,][[:space:]]*@Valid\b' inbound-http-jsonapi/src || { echo "@Valid at the boundary"; exit 1; }
 grep -q 'public record Example(@NotBlank String name, @Positive int count)' core/src/main/java/$p/feature/example/Example.java \

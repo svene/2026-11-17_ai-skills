@@ -16,7 +16,7 @@ The caller is synchronous, so the invalid branch answers it: **400** with every 
   ```java
   return switch (Example.parse(request.name(), request.count())) {
       case Example example -> Response.status(CREATED).entity(new AcceptedJson(handler.accept(example))).build();
-      case ParsedExample.Invalid invalid -> badRequest(ViolationJson.of(invalid.violations()));
+      case ParsedExample.Invalid invalid -> BadRequest.of(LOG, "EXAMPLE_INVALID", ViolationJson.of(invalid.violations()));
   };
   ```
 - **The mapping is shared, not per Receiver.** `cross.jsonapi.ViolationJson` (installed by `add-infrastructure.sh`)
@@ -25,8 +25,9 @@ The caller is synchronous, so the invalid branch answers it: **400** with every 
 - **The field name** is the last node of the violation's property path. For a constructor parameter Hibernate
   Validator reports `Example.count`, so the field is `count`. This works when the DTO's field names match the
   record's components. When they differ, rename the fields of the `of` result in that Receiver.
-- The Receiver's own `badRequest` (two lines) logs `<OP>_INVALID` (WARN) with the violations and builds the 400;
-  it stays in the Receiver because the log names its operation.
+- The shared `cross.jsonapi.BadRequest.of(LOG, "<OP>_INVALID", violations)` logs the event (WARN) with the
+  violations on the Receiver's own logger and builds the 400. The Receiver passes its logger and its event name,
+  so the log keeps the Receiver's category and `<OP>_INVALID` stays visible in the Receiver.
 
 No exception mapper is involved: the 400 is built in the method from the switch.
 

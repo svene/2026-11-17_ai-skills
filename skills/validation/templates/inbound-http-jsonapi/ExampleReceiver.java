@@ -1,5 +1,6 @@
 package @PACKAGE@.feature.example;
 
+import @PACKAGE@.cross.jsonapi.BadRequest;
 import @PACKAGE@.cross.jsonapi.ViolationJson;
 import jakarta.inject.Inject;
 import jakarta.ws.rs.Consumes;
@@ -50,18 +51,13 @@ public class ExampleReceiver {
     public Response accept(ExampleJson request) {
         LOG.infof("EXAMPLE_RECEIVED %s", request);
         if (request == null) {
-            return badRequest(List.of(new ViolationJson("body", "must not be empty")));
+            return BadRequest.of(LOG, "EXAMPLE_INVALID", List.of(new ViolationJson("body", "must not be empty")));
         }
         return switch (Example.parse(request.name(), request.count())) {
             case Example example -> Response.status(Response.Status.CREATED)
                 .entity(new AcceptedJson(exampleHandler.accept(example)))
                 .build();
-            case ParsedExample.Invalid invalid -> badRequest(ViolationJson.of(invalid.violations()));
+            case ParsedExample.Invalid invalid -> BadRequest.of(LOG, "EXAMPLE_INVALID", ViolationJson.of(invalid.violations()));
         };
-    }
-
-    private static Response badRequest(List<ViolationJson> violations) {
-        LOG.warnf("EXAMPLE_INVALID %s", violations);
-        return Response.status(Response.Status.BAD_REQUEST).entity(violations).build();
     }
 }
