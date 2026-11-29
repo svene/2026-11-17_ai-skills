@@ -28,7 +28,7 @@ No exception mapper is involved: the 400 is built in the method from the switch.
 
 ## Test
 
-A `@QuarkusTest` in `app-server` (template: `templates/app-server/ExampleReceiverTest.java`):
+A `@QuarkusTest` in `app-server` (template: triptych's `templates/app-server/ExampleReceiverTest.java`, which the validation skill leaves as is):
 - valid input gives 201, and the Handler saw the value
 - one test per constraint: the 400 names the field and the message
 - `{}` gives 400 naming every field

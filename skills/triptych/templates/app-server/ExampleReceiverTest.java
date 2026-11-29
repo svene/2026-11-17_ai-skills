@@ -1,15 +1,20 @@
 package @PACKAGE@.feature.example;
 
 import io.quarkus.test.junit.QuarkusTest;
+import jakarta.inject.Inject;
 import org.junit.jupiter.api.Test;
 
 import static io.restassured.RestAssured.given;
+import static org.assertj.core.api.Assertions.assertThat;
 import static org.hamcrest.Matchers.contains;
 import static org.hamcrest.Matchers.is;
 
 /** Drives the example slice end to end: HTTP -> ExampleReceiver (inbound-http-jsonapi) -> ExampleHandler (core). */
 @QuarkusTest
 class ExampleReceiverTest {
+
+    @Inject
+    ExampleHandler exampleHandler;
 
     @Test
     void greets() {
@@ -23,6 +28,7 @@ class ExampleReceiverTest {
         given().contentType("application/json").body("{\"name\": \"accepted-widget\", \"count\": 3}")
             .when().post("/api/example")
             .then().statusCode(201).body("message", is("3 x accepted-widget"));
+        assertThat(exampleHandler.accepted()).contains(new Example("accepted-widget", 3));
     }
 
     @Test
@@ -48,6 +54,16 @@ class ExampleReceiverTest {
             .then().statusCode(400)
             .body("field", contains("count"))
             .body("message", contains("must be greater than 0"));
+    }
+
+    @Test
+    void rejects_nonNumericCount() {
+        given().contentType("application/json").body("{\"name\": \"rejected-widget\", \"count\": \"abc\"}")
+            .when().post("/api/example")
+            .then().statusCode(400)
+            .body("field", contains("count"))
+            .body("message", contains("must be a number"));
+        assertThat(exampleHandler.accepted()).extracting(Example::name).doesNotContain("rejected-widget");
     }
 
     @Test

@@ -12,6 +12,7 @@ import jakarta.ws.rs.Path;
 import jakarta.ws.rs.Produces;
 import jakarta.ws.rs.core.MediaType;
 import jakarta.ws.rs.core.Response;
+import org.jboss.logging.Logger;
 
 import java.util.Map;
 
@@ -22,6 +23,8 @@ import java.util.Map;
 @Path("/example")
 public class ExampleActionResource {
 
+	private static final Logger LOG = Logger.getLogger(ExampleActionResource.class);
+
 	@Inject
 	ExampleGuestbookHandler guestbook;
 
@@ -30,15 +33,18 @@ public class ExampleActionResource {
 	@Consumes(MediaType.APPLICATION_FORM_URLENCODED)
 	@Produces(MediaType.APPLICATION_JSON)
 	public Response sign(@FormParam("name") String name) {
+		LOG.infof("EXAMPLE_GUEST_RECEIVED name=%s", name);
 		// A demo check on a plain String. The validation skill, applied afterwards, replaces it with ExampleGuest.parse();
 		// a real feature's form parses its input into a domain value the same way.
 		if (name == null || name.isBlank()) {
-			var form = new ExampleSignFormVM(name == null ? "" : name, Map.of("name", "must not be blank"));
+			Map<String, String> errors = Map.of("name", "must not be blank");
+			LOG.warnf("EXAMPLE_GUEST_INVALID %s", errors);
+			var form = new ExampleSignFormVM(name == null ? "" : name, errors);
 			return Response.status(Response.Status.BAD_REQUEST)
 				.entity(new UiResponse(UiRouteName.ExampleSignForm, form))
 				.build();
 		}
-		guestbook.sign(name);
+		guestbook.sign(new ExampleGuest(name));
 		return Response.noContent()
 			.header(HtmxHeaders.HX_TRIGGER, UiEventName.ExampleGuestSigned.name())
 			.build();

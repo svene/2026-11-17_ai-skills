@@ -14,6 +14,14 @@ grep -q '<artifactId>quarkus-hibernate-validator</artifactId>' core/pom.xml || {
 grep -q 'sealed interface ParsedExample permits Example, ParsedExample.Invalid' core/src/main/java/$p/feature/example/ParsedExample.java
 grep -q 'Example.parse(' inbound-http-jsonapi/src/main/java/$p/feature/example/ExampleReceiver.java || { echo "receiver does not parse"; exit 1; }
 ! grep -rEq '^[[:space:]]*@Valid\b|[(,][[:space:]]*@Valid\b' inbound-http-jsonapi/src || { echo "@Valid at the boundary"; exit 1; }
+grep -q 'public record Example(@NotBlank String name, @Positive int count)' core/src/main/java/$p/feature/example/Example.java \
+  || { echo "Example lacks its constraints"; exit 1; }
+# Validation leaves triptych's Handler and ExampleReceiverTest as they are.
+t=$(cd "$(dirname "$0")/../../../../../skills/triptych/templates" && pwd)
+sed 's/@PACKAGE@/org.acme.demoapp/g' "$t/core/ExampleHandler.java" | cmp -s - core/src/main/java/$p/feature/example/ExampleHandler.java \
+  || { echo "ExampleHandler differs from triptych's"; exit 1; }
+sed 's/@PACKAGE@/org.acme.demoapp/g' "$t/app-server/ExampleReceiverTest.java" | cmp -s - app-server/src/test/java/$p/feature/example/ExampleReceiverTest.java \
+  || { echo "ExampleReceiverTest differs from triptych's"; exit 1; }
 grep -q 'EXAMPLE_RECEIVED' inbound-http-jsonapi/src/main/java/$p/feature/example/ExampleReceiver.java
 grep -q 'EXAMPLE_PROCESSING' core/src/main/java/$p/feature/example/ExampleHandler.java
 [ ! -e inbound-kafka ] || { echo "unexpected inbound-kafka"; exit 1; }

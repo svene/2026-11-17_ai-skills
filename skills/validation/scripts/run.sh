@@ -3,14 +3,15 @@
 #
 # Fresh mode: a Triptych project that holds only triptych's example slice gets the validation technique.
 # Runs add-infrastructure.sh, then turns feature.example into the reference for "parse, don't validate":
-#   - core: Example(@NotBlank name, @Positive count) + ParsedExample, ExampleHandler.accept, ExampleTest
+#   - core: triptych's plain Example record gets @NotBlank name, @Positive count and parse() + ParsedExample,
+#     ExampleTest; ExampleHandler stays as triptych wrote it
 #   - inbound-http-jsonapi: POST /api/example parses via Example.parse instead of triptych's inline check;
-#     same API: 201, or 400 with [{field, message}]
+#     same API: 201, or 400 with [{field, message}]; triptych's ExampleReceiverTest covers it unchanged
 #   - inbound-kafka (only if the module exists): ExampleMessageReceiver on topic "example", invalid -> WARN
 #     and skip, unprocessable -> dead-letter queue "example-dlq"; plus a Dev Services test (needs Docker)
-#   - inbound-http-json-vm (only if htmx-hono's guestbook exists): ExampleGuest + ParsedExampleGuest in core,
-#     ExampleGuestbookHandler.sign(ExampleGuest), ExampleActionResource parses the form -> 204, or 400 with errors
-#   - app-server: ExampleReceiverTest covers 201 and 400
+#   - inbound-http-json-vm (only if htmx-hono's guestbook exists): htmx-hono's plain ExampleGuest gets @NotBlank
+#     and parse() + ParsedExampleGuest; ExampleActionResource parses the form -> 204, or 400 with errors;
+#     ExampleGuestbookHandler stays as htmx-hono wrote it
 # Never commits.
 #   --package  default: the package of app-server's AppServerBootTest
 set -euo pipefail
@@ -43,19 +44,18 @@ features=$(for d in "$dir"/*/src/main/java/"$pkg_path"/feature/*/; do [ -d "$d" 
 [ "$features" = example ] || die "feature slices other than example exist ($(echo $features)): not a fresh Triptych project"
 ! grep -rq --include='*.java' 'ConstructorValidation' "$dir"/*/src 2>/dev/null \
   || die "ConstructorValidation already exists: the project uses the technique, run the conformance check"
-[ ! -e "$dir/core/src/main/java/$example/Example.java" ] || die "$example/Example.java already exists"
+[ -f "$dir/core/src/main/java/$example/Example.java" ] \
+  || die "no $example/Example.java: the example slice predates triptych's Example record, not a fresh Triptych project"
 
 "$(dirname "$0")/add-infrastructure.sh" "$dir" "${args[@]}"
 
-put core/Example.java "core/src/main/java/$example/Example.java"
+put core/Example.java "core/src/main/java/$example/Example.java" force
 put core/ParsedExample.java "core/src/main/java/$example/ParsedExample.java"
-put core/ExampleHandler.java "core/src/main/java/$example/ExampleHandler.java" force
 put core/ExampleTest.java "core/src/test/java/$example/ExampleTest.java"
 add_dep "$dir/core/pom.xml" org.junit.jupiter junit-jupiter test
 add_dep "$dir/core/pom.xml" org.assertj assertj-core test
 
 put inbound-http-jsonapi/ExampleReceiver.java "inbound-http-jsonapi/src/main/java/$example/ExampleReceiver.java" force
-put app-server/ExampleReceiverTest.java "app-server/src/test/java/$example/ExampleReceiverTest.java" force
 
 kafka=""
 if [ -f "$dir/inbound-kafka/pom.xml" ]; then
@@ -81,11 +81,11 @@ guestbook=""
 if [ -f "$dir/inbound-http-json-vm/src/main/java/$example/ExampleActionResource.java" ]; then
   [ -f "$dir/core/src/main/java/$example/ExampleGuestbookHandler.java" ] \
     || die "ExampleActionResource without ExampleGuestbookHandler: not htmx-hono's guestbook"
-  [ ! -e "$dir/core/src/main/java/$example/ExampleGuest.java" ] || die "$example/ExampleGuest.java already exists"
+  [ -f "$dir/core/src/main/java/$example/ExampleGuest.java" ] \
+    || die "no $example/ExampleGuest.java: the guestbook predates htmx-hono's ExampleGuest record"
   guestbook=", guestbook form via ExampleGuest.parse"
-  put core/ExampleGuest.java "core/src/main/java/$example/ExampleGuest.java"
+  put core/ExampleGuest.java "core/src/main/java/$example/ExampleGuest.java" force
   put core/ParsedExampleGuest.java "core/src/main/java/$example/ParsedExampleGuest.java"
-  put core/ExampleGuestbookHandler.java "core/src/main/java/$example/ExampleGuestbookHandler.java" force
   put core/ExampleGuestTest.java "core/src/test/java/$example/ExampleGuestTest.java"
   put inbound-http-json-vm/ExampleActionResource.java \
     "inbound-http-json-vm/src/main/java/$example/ExampleActionResource.java" force

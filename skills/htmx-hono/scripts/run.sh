@@ -5,7 +5,7 @@
 #   - a new inbound-http-json-vm module (registered in the parent's modules and dependencyManagement and as an
 #     app-server dependency): typescript-generator, frontend-maven-plugin (Node, npm ci, tsc, esbuild), the vendored
 #     htmx 4 and Bulma 1, index.html, the hono extension and the cross.htmlrender and cross.devreload infrastructure
-#   - the example slice's guestbook page: ExampleGuestbookHandler in core; view models, ExampleUiReceiver,
+#   - the example slice's guestbook page: ExampleGuestbookHandler and the ExampleGuest record in core; view models, ExampleUiReceiver,
 #     ExampleActionResource and the Hono templates in inbound-http-json-vm; ExampleUiTest in app-server
 #   - UiRouteReceiverUnitTest in inbound-http-json-vm (the route table's startup checks)
 #   - the .gitignore entries and the README link
@@ -49,7 +49,7 @@ if [ -z "$existing" ]; then
   features=$(for d in "$dir"/*/src/main/java/"$pkg_path"/feature/*/; do [ -d "$d" ] && basename "$d"; done | sort -u)
   [ "$features" = example ] || die "feature slices other than example exist ($(echo $features)): not a fresh Triptych project, see --existing"
 fi
-for f in ExampleGuestbookHandler ExampleUiReceiver ExampleActionResource; do
+for f in ExampleGuestbookHandler ExampleGuest ExampleUiReceiver ExampleActionResource; do
   ! compgen -G "$dir/*/src/main/java/$example/$f.java" >/dev/null || die "$example/$f.java already exists"
 done
 grep -qx "    <module>app-server</module>" "$dir/pom.xml" || die "no '<module>app-server</module>' line in $dir/pom.xml"
@@ -78,6 +78,7 @@ put infra/resources/css/bulma.min.css "$res/css/bulma/1.0.4/bulma.min.css"
 
 # The example slice
 put example/core/ExampleGuestbookHandler.java "core/src/main/java/$example/ExampleGuestbookHandler.java"
+put example/core/ExampleGuest.java "core/src/main/java/$example/ExampleGuest.java"
 for f in "$templates"/example/inbound/* "$templates"/example/ts/*; do
   put "example/${f#"$templates"/example/}" "$java/feature/example/${f##*/}"
 done

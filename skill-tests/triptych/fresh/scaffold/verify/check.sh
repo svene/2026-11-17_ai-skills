@@ -5,6 +5,7 @@ set -euo pipefail
 p=org/acme/demoapp
 for f in core/pom.xml inbound-http-jsonapi/pom.xml \
          core/src/main/java/$p/feature/example/ExampleHandler.java \
+         core/src/main/java/$p/feature/example/Example.java \
          inbound-http-jsonapi/src/main/java/$p/feature/example/ExampleReceiver.java \
          app-server/src/test/java/$p/feature/example/ExampleReceiverTest.java \
          app-server/src/test/java/$p/devsupport/TriptychArchitecture.java \
@@ -14,6 +15,16 @@ for f in core/pom.xml inbound-http-jsonapi/pom.xml \
          app-server/src/test/resources/archunit.properties; do
   [ -e "$f" ] || { echo "missing $f"; exit 1; }
 done
+# The example slice has the same shape as after the validation skill: a record for the Handler, the same log lines.
+e=core/src/main/java/$p/feature/example
+grep -q 'public record Example(String name, int count)' $e/Example.java || { echo "Example is not the plain record"; exit 1; }
+grep -q 'public String accept(Example example)' $e/ExampleHandler.java || { echo "ExampleHandler.accept does not take an Example"; exit 1; }
+grep -q 'EXAMPLE_PROCESSING' $e/ExampleHandler.java || { echo "no EXAMPLE_PROCESSING"; exit 1; }
+for l in EXAMPLE_RECEIVED EXAMPLE_INVALID; do
+  grep -q "$l" inbound-http-jsonapi/src/main/java/$p/feature/example/ExampleReceiver.java || { echo "no $l"; exit 1; }
+done
+grep -q 'Tests run: 7, Failures: 0, Errors: 0' app-server/target/surefire-reports/*ExampleReceiverTest.txt \
+  || { echo "ExampleReceiverTest did not run its 7 tests"; exit 1; }
 grep -q '^archRule.failOnEmptyShould=true$' app-server/src/test/resources/archunit.properties
 [ "$(grep -c '<module>' pom.xml)" -eq 3 ] || { echo "expected modules core, inbound-http-jsonapi, app-server"; exit 1; }
 ! grep -q 'jandex-maven-plugin' pom.xml || { echo "jandex plugin still present"; exit 1; }
