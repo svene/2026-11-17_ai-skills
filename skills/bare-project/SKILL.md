@@ -25,7 +25,7 @@ When the arguments contain a `from: setup-guide; …` line, take `groupId=`, `ar
 
 ## Steps
 
-1. **Collect inputs.** Ask only for what the arguments leave missing (group ID and artifact ID), showing the derived package and directory so the user can override them. Done when every input has a value.
+1. **Collect inputs.** Ask for what the arguments leave missing: group ID, artifact ID, then the Java package, suggesting the derived default (accept it or any dot-separated Java identifiers). Show the derived directory so the user can override it. Done when every input has a value.
 2. **Check the directory.** If it exists and is not empty, stop and tell the user; nothing is written.
 3. **Confirm.** Show one line (`<groupId>:<artifactId>, package <package>, in <dir>, Java <n>`) and wait for a yes. Skip this when called `from: setup-guide`: the guide has already confirmed.
 4. **Create.** Run

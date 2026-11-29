@@ -25,10 +25,10 @@ The fixed, ordered chain. Order matters: each step adapts to what earlier steps 
 ## Steps
 
 1. **Target directory.** Take it from the arguments; else the current directory if it is empty (no entries at all, hidden ones included); else ask for one. Done when the directory is known and is missing or empty. A non-empty directory ends the run here, before any other question: the guide is for new projects only, and an existing project takes the Technique skills one by one (`/seswdevskills:triptych`, `htmx-hono`, `validation`, `playwright`).
-2. **Ask everything.** Collect every answer before writing anything, taking what the arguments already give:
+2. **Ask everything.** Collect every answer before writing anything. Ask each question below unless the arguments already answer it; a default is offered as the suggested answer, never applied without asking:
    - **artifact ID**: default the directory name
    - **group ID**: no default
-   - **root package**: default `<groupId>.<artifactId without non-alphanumerics, lower-cased>`
+   - **Java package** (the root package every module's code lives under): suggest `<groupId>.<artifactId without non-alphanumerics, lower-cased>`, computed from the two answers above. Accept the suggestion or any dot-separated Java identifiers (`org.acme.shop`); ask again on anything else
    - **yes/no, no defaults**: each "Asked as" question of the table, in order; Playwright only after a yes to htmx + Hono (a no there means no Playwright)
 
    Done when every input has an answer.
