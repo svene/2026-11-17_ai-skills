@@ -14,8 +14,11 @@ r=inbound-http-json-vm/src/main/java/$p/ExampleActionResource.java
 grep -q 'ExampleGuest.parse(' "$r" || { echo "ExampleActionResource does not parse"; exit 1; }
 grep -q 'EXAMPLE_GUEST_RECEIVED' "$r"
 grep -q 'EXAMPLE_GUEST_INVALID' "$r"
-grep -q 'public void sign(ExampleGuest guest)' core/src/main/java/$p/ExampleGuestbookHandler.java \
-  || { echo "the handler still takes a String"; exit 1; }
+grep -q 'public record ExampleGuest(@NotBlank String name)' core/src/main/java/$p/ExampleGuest.java \
+  || { echo "ExampleGuest lacks its constraint"; exit 1; }
+t=$(cd "$(dirname "$0")/../../../../../skills/htmx-hono/templates" && pwd)
+sed 's/@PACKAGE@/org.acme.demoapp/g' "$t/example/core/ExampleGuestbookHandler.java" | cmp -s - core/src/main/java/$p/ExampleGuestbookHandler.java \
+  || { echo "ExampleGuestbookHandler differs from htmx-hono's"; exit 1; }
 grep -q 'Example.parse(' inbound-http-jsonapi/src/main/java/$p/ExampleReceiver.java || { echo "receiver does not parse"; exit 1; }
 ! grep -rq --include='*.java' '@[A-Z_]*@' core inbound-http-json-vm/src app-server/src || { echo "unfilled placeholder"; exit 1; }
 ! git log --format=%s | grep -qiv '^\(Bare project\|skilltest:\)' || { echo "unexpected commit"; exit 1; }

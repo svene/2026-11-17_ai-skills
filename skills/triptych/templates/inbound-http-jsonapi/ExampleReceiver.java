@@ -9,6 +9,7 @@ import jakarta.ws.rs.Produces;
 import jakarta.ws.rs.QueryParam;
 import jakarta.ws.rs.core.MediaType;
 import jakarta.ws.rs.core.Response;
+import org.jboss.logging.Logger;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -19,6 +20,8 @@ import java.util.List;
  */
 @Path("/api/example")
 public class ExampleReceiver {
+
+    private static final Logger LOG = Logger.getLogger(ExampleReceiver.class);
 
     @Inject
     ExampleHandler exampleHandler;
@@ -46,6 +49,7 @@ public class ExampleReceiver {
     @Consumes(MediaType.APPLICATION_JSON)
     @Produces(MediaType.APPLICATION_JSON)
     public Response accept(ExampleJson request) {
+        LOG.infof("EXAMPLE_RECEIVED %s", request);
         if (request == null) {
             return badRequest(List.of(new ViolationJson("body", "must not be empty")));
         }
@@ -67,11 +71,12 @@ public class ExampleReceiver {
             return badRequest(violations);
         }
         return Response.status(Response.Status.CREATED)
-            .entity(new AcceptedJson(exampleHandler.accept(request.name(), Integer.parseInt(count))))
+            .entity(new AcceptedJson(exampleHandler.accept(new Example(request.name(), Integer.parseInt(count)))))
             .build();
     }
 
     private static Response badRequest(List<ViolationJson> violations) {
+        LOG.warnf("EXAMPLE_INVALID %s", violations);
         return Response.status(Response.Status.BAD_REQUEST).entity(violations).build();
     }
 }

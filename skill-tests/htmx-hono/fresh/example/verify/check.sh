@@ -13,9 +13,18 @@ for f in $m/pom.xml $m/src/main/resources/META-INF/beans.xml $m/package.json $m/
          $j/feature/example/{ExampleUiReceiver,ExampleActionResource}.java \
          $m/src/main/resources/META-INF/resources/{index.html,js/dev-reload.js,js/htmx/4.0.2/htmx.js,css/bulma/1.0.4/bulma.min.css} \
          $m/target/classes/META-INF/resources/js/hono/hx-hono.js \
-         core/src/main/java/$p/feature/example/ExampleGuestbookHandler.java \
+         core/src/main/java/$p/feature/example/{ExampleGuestbookHandler,ExampleGuest}.java \
          app-server/src/test/java/$p/feature/example/ExampleUiTest.java; do
   [ -e "$f" ] || { echo "missing $f"; exit 1; }
+done
+# The guestbook has the same shape as after the validation skill: a record for the Handler, the same log lines.
+grep -q 'public record ExampleGuest(String name)' core/src/main/java/$p/feature/example/ExampleGuest.java \
+  || { echo "ExampleGuest is not the plain record"; exit 1; }
+grep -q 'public void sign(ExampleGuest guest)' core/src/main/java/$p/feature/example/ExampleGuestbookHandler.java \
+  || { echo "the handler does not take an ExampleGuest"; exit 1; }
+grep -q 'EXAMPLE_GUEST_PROCESSING' core/src/main/java/$p/feature/example/ExampleGuestbookHandler.java || { echo "no EXAMPLE_GUEST_PROCESSING"; exit 1; }
+for l in EXAMPLE_GUEST_RECEIVED EXAMPLE_GUEST_INVALID; do
+  grep -q "$l" $j/feature/example/ExampleActionResource.java || { echo "no $l"; exit 1; }
 done
 grep -qx "    <module>$m</module>" pom.xml || { echo "$m not in the parent's modules"; exit 1; }
 awk '/<module>/{print $1}' pom.xml | tr '\n' ' ' | grep -q "<module>$m</module> <module>app-server</module>" \

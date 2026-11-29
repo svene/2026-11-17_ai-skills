@@ -45,6 +45,8 @@ The **template** for all of this is `${CLAUDE_SKILL_DIR}/templates/core/Example.
 | `<OP>_INVALID <violations>` | WARN | the Receiver's invalid branch (Kafka: add topic/partition/offset when the consumer has them) |
 | `<OP>_PROCESSING <value>` | INFO | the Handler |
 
+Triptych's and htmx-hono's example slices already log these lines and hand their Handlers a plain `Example` / `ExampleGuest` record, so the fresh run changes only the records (constraints, `parse()`, `Parsed*`) and the Receivers' check; the Handlers and `ExampleReceiverTest` stay as they are.
+
 ## Boundaries
 
 Only the invalid branch differs between kinds of boundary. Read the reference for the boundary at hand:
@@ -88,10 +90,10 @@ When the arguments contain a `from: setup-guide; …` line, take `dir=` and `pac
    ```
    then `./mvnw verify` in `<dir>`. With `inbound-kafka`, the tests need Docker (Dev Services starts the broker). Done when both commands exit 0. On a failure, show the error and stop.
 5. **Report** what was added:
-   - `Example` and `ParsedExample` in `core`
+   - `Example` gets its constraints and `parse()`, plus `ParsedExample`, in `core`; `ExampleHandler` is unchanged
    - `POST /api/example` parses via `Example.parse` instead of triptych's inline check; the API stays the same: 201 `{"message": "3 x widget"}`, or 400 with the violations
    - the Kafka consumer if there is one: invalid → WARN and skip; null or undeserializable → `example-dlq`
-   - the guestbook if there is one: `ExampleGuest` + `ParsedExampleGuest` in `core`, and `POST /action/example/sign` parses the name instead of checking it inline (still 400 with the form's `errors`)
+   - the guestbook if there is one: `ExampleGuest` gets its constraint and `parse()`, plus `ParsedExampleGuest`, in `core`, and `POST /action/example/sign` parses the name instead of checking it inline (still 400 with the form's `errors`)
    - the tests and the rule
    - the README link
 

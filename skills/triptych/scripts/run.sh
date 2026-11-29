@@ -3,7 +3,7 @@
 #
 # Turns a fresh Bare project (parent + app-server, see the bare-project skill) into a Triptych
 # project: adds `core` and `inbound-http-jsonapi` with a domain-free example feature slice
-# (ExampleReceiver -> ExampleHandler: GET and POST /api/example), the ArchUnit rules in app-server's devsupport package,
+# (ExampleReceiver -> ExampleHandler, with the Example record: GET and POST /api/example), the ArchUnit rules in app-server's devsupport package,
 # a META-INF/beans.xml per module (so Quarkus discovers their CDI beans) and an Architecture section in README.md. Never commits.
 #   --package  default: the package of app-server's AppServerBootTest
 # Needs only bash, sed and awk.
@@ -75,6 +75,7 @@ pkg_path=${package//.//}
 put() { mkdir -p "$(dirname "$dir/$2")"; cp "$templates/$1" "$dir/$2"; }
 put core/pom.xml core/pom.xml
 put core/ExampleHandler.java "core/src/main/java/$pkg_path/feature/example/ExampleHandler.java"
+put core/Example.java "core/src/main/java/$pkg_path/feature/example/Example.java"
 put inbound-http-jsonapi/pom.xml inbound-http-jsonapi/pom.xml
 for m in core inbound-http-jsonapi; do put fragments/beans.xml "$m/src/main/resources/META-INF/beans.xml"; done
 put inbound-http-jsonapi/ExampleReceiver.java "inbound-http-jsonapi/src/main/java/$pkg_path/feature/example/ExampleReceiver.java"
