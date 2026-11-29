@@ -6,7 +6,8 @@ and never commit.
 ## 1. Make the infrastructure present
 
 Run `${CLAUDE_SKILL_DIR}/scripts/add-infrastructure.sh <dir> [--package <p>]`. It adds only the missing pieces:
-`quarkus-hibernate-validator` in `core`, `ValidationArchitectureTest`, `archunit.properties` and the README link.
+`FieldViolation` and `quarkus-hibernate-validator` in `core`, the boundary mappers (`cross.jsonapi.ViolationJson`,
+`cross.htmlrender.FormErrors`), `ValidationArchitectureTest`, `archunit.properties` and the README link.
 Existing files stay as they are, because the project owns them. Compare `ConstructorValidation` and
 `ValidationArchitectureTest` with the templates, and report any rule the project has weakened or removed.
 
@@ -25,6 +26,7 @@ Run `./mvnw verify`, then walk the checklist. Every item is either a finding or 
 | a `switch` over a `Parsed*` result with a `default` branch (it hides a new case) | minor |
 | a domain value that implements `Parsed*` but has no `parse()`, or whose `parse()` throws | major |
 | a domain value that validates in `parse()` with its own checks instead of `ConstructorValidation` | minor |
+| a Receiver that maps violations itself (its own property-path loop, sort or `ViolationJson`) instead of through `FieldViolation.of`, `ViolationJson.of` or `FormErrors.of` | minor |
 | a Receiver without `<OP>_RECEIVED`, or an invalid branch without `<OP>_INVALID` at WARN | minor |
 | a Kafka consumer that retries invalid messages, has no dead-letter topic, or lacks `fail-on-deserialization-failure=false` | major |
 | a Kafka consumer whose `@Retry` does not abort on `UnprocessableMessageException` | minor |

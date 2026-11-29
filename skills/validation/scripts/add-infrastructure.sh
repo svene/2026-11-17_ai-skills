@@ -2,8 +2,10 @@
 # add-infrastructure.sh <project-dir> [--package <p>]
 #
 # Adds the validation infrastructure to a Triptych project, skipping every piece that is already there:
-#   - ConstructorValidation in core's cross.validation package
+#   - ConstructorValidation and FieldViolation (a violation as field + message) in core's cross.validation package
 #   - quarkus-hibernate-validator in core/pom.xml
+#   - the shared mappers of the invalid branch, for each module that exists: cross.jsonapi.ViolationJson with
+#     of(violations) in inbound-http-jsonapi, cross.htmlrender.FormErrors in inbound-http-json-vm
 #   - ValidationArchitectureTest (rule: inbound modules construct Parsed* types only through parse())
 #     and archunit.properties with failOnEmptyShould=true in app-server
 #   - the validation.md link in README.md's "## Architecture" section
@@ -39,7 +41,27 @@ if grep -rlq --include=ConstructorValidation.java 'class ConstructorValidation' 
 else
   put core/ConstructorValidation.java "core/src/main/java/$pkg_path/cross/validation/ConstructorValidation.java"
 fi
+if grep -rlq --include=FieldViolation.java 'record FieldViolation' "$dir/core/src/main/java" 2>/dev/null; then
+  echo "kept existing FieldViolation"
+else
+  put core/FieldViolation.java "core/src/main/java/$pkg_path/cross/validation/FieldViolation.java"
+fi
 add_dep "$dir/core/pom.xml" io.quarkus quarkus-hibernate-validator
+
+# The invalid branch's mappers, one per boundary module; an existing ViolationJson (triptych's plain record)
+# is kept, and an existing one without of(violations) is reported.
+mappers=()
+if [ -f "$dir/inbound-http-jsonapi/pom.xml" ]; then
+  f=inbound-http-jsonapi/src/main/java/$pkg_path/cross/jsonapi/ViolationJson.java
+  put inbound-http-jsonapi/cross/ViolationJson.java "$f"
+  grep -q 'static List<ViolationJson> of(' "$dir/$f" || echo "note: $f has no of(violations); copy it from the template"
+  mappers+=("$dir/$(dirname "$f")")
+fi
+if [ -f "$dir/inbound-http-json-vm/pom.xml" ]; then
+  f=inbound-http-json-vm/src/main/java/$pkg_path/cross/htmlrender/FormErrors.java
+  put inbound-http-json-vm/cross/FormErrors.java "$f"
+  mappers+=("$dir/$(dirname "$f")")
+fi
 
 put app-server/devsupport/ValidationArchitectureTest.java "app-server/src/test/java/$pkg_path/devsupport/ValidationArchitectureTest.java"
 props=$app/src/test/resources/archunit.properties
@@ -63,6 +85,6 @@ else
   printf '\n## Architecture\n\n%s\n' "$link" >>"$readme"
 fi
 
-fill "$dir/core/src/main/java/$pkg_path/cross/validation" "$app/src/test/java/$pkg_path/devsupport"
+fill "$dir/core/src/main/java/$pkg_path/cross/validation" "$app/src/test/java/$pkg_path/devsupport" ${mappers[@]+"${mappers[@]}"}
 
-echo "Validation infrastructure in $dir (package $package): ConstructorValidation, quarkus-hibernate-validator in core, ValidationArchitectureTest, README link; nothing committed"
+echo "Validation infrastructure in $dir (package $package): ConstructorValidation, FieldViolation, quarkus-hibernate-validator in core, the boundary mappers, ValidationArchitectureTest, README link; nothing committed"

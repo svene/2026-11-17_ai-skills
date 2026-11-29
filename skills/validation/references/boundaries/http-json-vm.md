@@ -22,9 +22,10 @@ non-numeric field is a violation. (An `int` `@FormParam` fails with a bare 400 b
   ```json
   {"route": "<X>Form", "vm": {"name": " ", "count": "abc", "errors": {"name": "must not be blank", "count": "must be a number"}}}
   ```
-  The `<X>FormVM` holds the **submitted** values, unchanged, so the user's input survives. `errors` maps each field
-  (the last node of the property path) to its message. When a field has two violations, keep the first after
-  sorting by message, so the output is stable. The form VM always carries `errors`, empty from its `empty()` on GET;
+  The `<X>FormVM` holds the **submitted** values, unchanged, so the user's input survives. `errors` is
+  `FormErrors.of(invalid.violations())`, the module's shared mapper in `cross.htmlrender` (installed by
+  `add-infrastructure.sh`; never copy it into a resource): each field (the last node of the property path) to its
+  message, and when a field has two violations, the first after sorting by message, so the output is stable. The form VM always carries `errors`, empty from its `empty()` on GET;
   its template renders both states, and htmx re-renders it into the same target.
 
 400 (not 422) is the status, the same as on every other boundary. Log `<OP>_RECEIVED` before `parse()` and

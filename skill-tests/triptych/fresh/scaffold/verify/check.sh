@@ -7,6 +7,7 @@ for f in core/pom.xml inbound-http-jsonapi/pom.xml \
          core/src/main/java/$p/feature/example/ExampleHandler.java \
          core/src/main/java/$p/feature/example/Example.java \
          inbound-http-jsonapi/src/main/java/$p/feature/example/ExampleReceiver.java \
+         inbound-http-jsonapi/src/main/java/$p/cross/jsonapi/ViolationJson.java \
          app-server/src/test/java/$p/feature/example/ExampleReceiverTest.java \
          app-server/src/test/java/$p/devsupport/TriptychArchitecture.java \
          app-server/src/test/java/$p/devsupport/TriptychArchitectureConfig.java \

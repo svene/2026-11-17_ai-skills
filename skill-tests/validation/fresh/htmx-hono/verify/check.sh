@@ -12,6 +12,8 @@ for f in core/src/main/java/$p/ExampleGuest.java \
 done
 r=inbound-http-json-vm/src/main/java/$p/ExampleActionResource.java
 grep -q 'ExampleGuest.parse(' "$r" || { echo "ExampleActionResource does not parse"; exit 1; }
+grep -q 'FormErrors.of(invalid.violations())' "$r" || { echo "ExampleActionResource does not map via FormErrors.of"; exit 1; }
+! grep -q 'getPropertyPath' "$r" || { echo "violation mapping in ExampleActionResource"; exit 1; }
 grep -q 'EXAMPLE_GUEST_RECEIVED' "$r"
 grep -q 'EXAMPLE_GUEST_INVALID' "$r"
 grep -q 'public record ExampleGuest(@NotBlank String name)' core/src/main/java/$p/ExampleGuest.java \

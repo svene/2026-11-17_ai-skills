@@ -1,5 +1,6 @@
 package @PACKAGE@.feature.example;
 
+import @PACKAGE@.cross.jsonapi.ViolationJson;
 import jakarta.inject.Inject;
 import jakarta.ws.rs.Consumes;
 import jakarta.ws.rs.GET;
@@ -34,9 +35,6 @@ public class ExampleReceiver {
     }
 
     public record AcceptedJson(String message) {
-    }
-
-    public record ViolationJson(String field, String message) {
     }
 
     @GET

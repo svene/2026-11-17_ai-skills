@@ -1,8 +1,7 @@
 package @PACKAGE@.feature.example;
 
+import @PACKAGE@.cross.jsonapi.ViolationJson;
 import jakarta.inject.Inject;
-import jakarta.validation.ConstraintViolation;
-import jakarta.validation.Path.Node;
 import jakarta.ws.rs.Consumes;
 import jakarta.ws.rs.GET;
 import jakarta.ws.rs.POST;
@@ -13,9 +12,7 @@ import jakarta.ws.rs.core.MediaType;
 import jakarta.ws.rs.core.Response;
 import org.jboss.logging.Logger;
 
-import java.util.Comparator;
 import java.util.List;
-import java.util.Set;
 
 /**
  * Inbound adapter of the example slice: translates HTTP requests into calls on {@link ExampleHandler}.
@@ -41,9 +38,6 @@ public class ExampleReceiver {
     public record AcceptedJson(String message) {
     }
 
-    public record ViolationJson(String field, String message) {
-    }
-
     @GET
     @Produces(MediaType.APPLICATION_JSON)
     public GreetingJson greet(@QueryParam("name") String name) {
@@ -62,28 +56,12 @@ public class ExampleReceiver {
             case Example example -> Response.status(Response.Status.CREATED)
                 .entity(new AcceptedJson(exampleHandler.accept(example)))
                 .build();
-            case ParsedExample.Invalid invalid -> badRequest(toJson(invalid.violations()));
+            case ParsedExample.Invalid invalid -> badRequest(ViolationJson.of(invalid.violations()));
         };
     }
 
     private static Response badRequest(List<ViolationJson> violations) {
         LOG.warnf("EXAMPLE_INVALID %s", violations);
         return Response.status(Response.Status.BAD_REQUEST).entity(violations).build();
-    }
-
-    private static List<ViolationJson> toJson(Set<? extends ConstraintViolation<?>> violations) {
-        return violations.stream()
-            .map(v -> new ViolationJson(field(v), v.getMessage()))
-            .sorted(Comparator.comparing(ViolationJson::field).thenComparing(ViolationJson::message))
-            .toList();
-    }
-
-    /** The last node of the property path, e.g. "count" for "Example.count": the wire field of the same name. */
-    private static String field(ConstraintViolation<?> violation) {
-        String field = "";
-        for (Node node : violation.getPropertyPath()) {
-            field = node.getName();
-        }
-        return field;
     }
 }

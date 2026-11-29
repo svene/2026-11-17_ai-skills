@@ -11,7 +11,9 @@ For an inbound technology without a reference here (gRPC, WebSocket, a scheduler
    need different answers.
 4. **Pick the invalid branch by asking: is someone waiting for the answer?**
    - Yes (request/response, like HTTP or gRPC): answer with the technology's "bad request" status, naming each
-     field and its message.
+     field and its message. Take both from core's `cross.validation.FieldViolation.of(violations)`, and put the
+     mapping to the wire type in one shared class in the module's `cross` package (like `cross.jsonapi.ViolationJson`),
+     not in each Receiver.
    - No (fire-and-forget, like Kafka): log `<OP>_INVALID` at WARN and skip, or dead-letter it if it must not be
      lost. Never retry it.
 5. **Logging**: `<OP>_RECEIVED` before `parse()`, `<OP>_INVALID` at WARN in the invalid branch, and
