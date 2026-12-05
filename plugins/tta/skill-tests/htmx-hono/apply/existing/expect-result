@@ -1,5 +1,5 @@
 20
 ReservationActionReceiver|form
 # Step 4 ran the conformance check, and step 5 reports it row by row: a bullet with a verdict.
-conformance check
-(^\s*([-*]|\|).{0,200}\b(clean|finding)\b|(every|all( [0-9]+)?) (checklist )?rows? (of the checklist )?(is|are|was|were) clean)
+# Step 4 fills in the conformance checklist, and step 6 reports it: a verdict for every row.
+rows 17

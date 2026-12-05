@@ -47,7 +47,7 @@ skill-tests/
 | `verify/` | Copied into the project. Then `./mvnw verify` (or `mvn`) runs if there is a `pom.xml`, each `e2e*/` folder with a `package.json` runs `npm test` (after `npx playwright install chromium`), and `verify/check.sh` runs in the project dir if present, with `TESTS_DIR` set so it can source `common/checks.sh` (`no_commit`, `no_leftovers`, `choice`, `ran`, `unchanged`, `has`, `lacks`, `finish`). Everything must pass. |
 | `verify-fails/<name>/` | A planted violation. After verify passes, each one is copied in on its own, and verification must then **fail**. An optional `expect` file holds regexes the failing log must match, so the failure has the right cause. |
 | `prompt.md` | The headless prompt. A human pastes the same prompt in `--manual` mode. |
-| `expect-result` | Regexes (one per line, case-insensitive) that Claude's final reply must match, for cases judged on what the model reports (e.g. a Technique Conformance Check). |
+| `expect-result` | Regexes (one per line, case-insensitive) that Claude's final reply must match, for cases judged on what the model reports (e.g. a Technique Conformance Check). A line `rows <N>` instead requires a table line `| <k> | … | clean` or `… | finding` for every row k from 1 to N, so a check that skips a row fails. |
 
 ## Script contract
 

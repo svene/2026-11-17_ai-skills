@@ -1,2 +1,4 @@
 ReservationSampleReceiver
 ValidationArchitectureTest
+# A verdict for every checklist row.
+rows 15

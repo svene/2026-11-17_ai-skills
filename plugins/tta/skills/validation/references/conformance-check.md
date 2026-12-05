@@ -10,27 +10,7 @@ Done when surefire reports `ValidationArchitectureTest` as run.
 
 ## 2. Collect findings
 
-Run `./mvnw verify`, then walk the checklist. Every row is either a finding or confirmed clean.
-
-| Check | Severity |
-|---|---|
-| `ValidationArchitectureTest` failures: an inbound class calls a domain value's constructor. One finding per call. | major |
-| `@Disabled` on `ValidationArchitectureTest` | major |
-| `@Valid`, or constraint annotations, on a Receiver parameter or a DTO in an `inbound-*` module | major |
-| a Receiver that passes request fields to a Handler without `parse()`, or checks them inline | major |
-| a business rule checked in a Receiver or Handler instead of as a constraint on the domain value | major |
-| a `switch` over a `Parsed*` result with a `default` branch (it hides a new case) | minor |
-| a domain value that implements `Parsed*` but has no `parse()`, or whose `parse()` throws | major |
-| a domain value that validates in `parse()` with its own checks instead of `ConstructorValidation` | minor |
-| a Receiver that maps violations itself instead of through `FieldViolation.of`, `ViolationJson.of` or `FormErrors.of` | minor |
-| a JSON API Receiver that builds its own 400 instead of calling `BadRequest.of` | minor |
-| a Receiver without `<OP>_RECEIVED`, or an invalid branch without `<OP>_INVALID` at WARN | minor |
-| a Kafka consumer that breaks the kafka skill's [unprocessable-messages.md](../../kafka/references/unprocessable-messages.md) rules | major |
-| an HTTP invalid branch with a status other than 400 | minor |
-| `core` without its own `quarkus-hibernate-validator` dependency | minor |
-| the README's `## Architecture` section lacks the validation.md link | minor |
-
-The rule only sees direct constructor calls in inbound modules. For a reflection-based construction or a mapper library, search for it too.
+Run `./mvnw verify`, then walk the checklist. The checklist is the table in step 4 of [SKILL.md](../SKILL.md) (15 rows), and its output is the same filled-in table; fix nothing yet, step 3 asks first. Every row is either a finding or confirmed clean.
 
 Done when every checklist row is marked either finding or clean.
 
