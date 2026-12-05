@@ -68,7 +68,7 @@ Each component's template (`reservation-page.ts`) sits in its `feature.<x>` pack
    mkdir -p target/tta
    ./ttaw diff --add htmx-hono --target target/tta/render > target/tta/htmx-hono.patch
    ```
-   `target/tta/` is scratch inside the project: `target/` is git-ignored, and nothing is written outside the project. It starts empty because tta refuses a non-empty directory. Keep it until step 5's report is written (step 4 compares against the renders in it), then delete it.
+   `target/tta/` is scratch inside the project: `target/` is git-ignored, and nothing is written outside the project. It starts empty because tta refuses a non-empty directory. Keep it until step 6's report is written (step 4 compares against the reference render in it), then delete it.
    Exit 2 is a usage error (for example, htmx-hono is already present): show the message and stop. Exit 1: show the error and stop. A missing JBang means the user has to install it (<https://www.jbang.dev>). Done when the patch is written. Read it whole before applying it.
 3. **Apply it with judgment.**
    - Run `git apply --3way target/tta/htmx-hono.patch`. Files the user never changed apply cleanly; resolve every conflict or rejected hunk by hand so the result has both the user's edits and the Technique's.
@@ -82,8 +82,9 @@ Each component's template (`reservation-page.ts`) sits in its `feature.<x>` pack
    - Apply the `.tta-scaffolder.properties` hunk (`htmx-hono=true`), so the recorded Choices stay right.
 
    Done when no conflict markers or `*.rej` files are left.
-4. **Verify.** Run `./mvnw verify`. The first build downloads Node and the npm packages. Then run the conformance check: read [references/conformance-check.md](references/conformance-check.md) now and do its steps 2 and 3, walking the checklist table row by row against the changed project (with the reference render where a row compares files). It is part of this step, not an extra: a green build or a patch that applied cleanly does not show that the result conforms, and the report lists every row. Done when the build is green, every row of the check's checklist is marked finding or clean, and none is a major finding.
-5. **Report:**
+4. **Check conformance.** Read the checklist table in [references/conformance-check.md](references/conformance-check.md) (its step 2) and mark each row `finding` or `clean` against the changed project. Where a row compares files, compare with the reference render in `target/tta/ref` (render it with `./ttaw target/tta/ref --choices .tta-scaffolder.properties --non-interactive` if it is not there yet). Fix a finding in what this skill added or merged now; leave a finding in the user's own code for the report. Here only the table applies: that file's build, render and ask-before-fixing steps are for a conformance check on its own. Done when every row is marked finding or clean and no major finding is left in what this skill changed.
+5. **Verify.** Run `./mvnw verify`. The first build downloads Node and the npm packages. It also checks the fixes from step 4. Done when the build is green.
+6. **Report:**
    - the conformance check: one line per checklist row, `finding` (with the file and the fix) or `clean`;
    - what was added: the module `inbound-http-json-vm` and its wiring, the reservation page at `/` (and the orders section with Kafka), Bulma and htmx vendored, `ReservationUiTest` (and `OrderUiTest`), `UiRouteReceiverUnitTest`, the `.gitignore` entries and the README link;
    - what was adapted: every file where the patch did not apply as is, each user rule copied into the form, each test value changed;
