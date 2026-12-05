@@ -51,7 +51,7 @@ Arguments: `$ARGUMENTS`
    mkdir -p target/tta
    ./ttaw diff --add playwright --target target/tta/render > target/tta/playwright.patch
    ```
-   `target/tta/` is scratch inside the project: `target/` is git-ignored, and nothing is written outside the project. It starts empty because tta refuses a non-empty directory. Keep it until step 5's report is written (step 4 compares against the renders in it), then delete it.
+   `target/tta/` is scratch inside the project: `target/` is git-ignored, and nothing is written outside the project. It starts empty because tta refuses a non-empty directory. Keep it until step 6's report is written (step 4 compares against the reference render in it), then delete it.
    Exit 2 is a usage error (for example, playwright is already present): show the message and stop. Exit 1: show the error and stop. A missing JBang means the user has to install it (<https://www.jbang.dev>). Done when the patch is written. Read it whole before applying it.
 3. **Apply it with judgment.** Before applying, render what tta generates for the current Choices (`./ttaw target/tta/ref --choices .tta-scaffolder.properties --non-interactive`; ignore its `.git`), and compare every file the patch changes with its copy there, so you know what the user changed.
    - `git apply --3way target/tta/playwright.patch` merges where it can; resolve the rest by hand so the result has both the user's edits and the Technique's. Copy `e2e-playwright/package-lock.json` from `target/tta/render` instead of patching it.
@@ -62,9 +62,27 @@ Arguments: `$ARGUMENTS`
    - Apply the `.tta-scaffolder.properties` hunk (`playwright=true`), so the recorded Choices stay right.
 
    Done when no conflict markers or `*.rej` files are left.
-4. **Verify.** Run `./mvnw verify`, then in `e2e-playwright/`: `npm ci`, `npm run install:browsers`, `npm test`. The first `npm test` builds the whole project before the browser starts; with Kafka it starts `quarkus:dev` and needs Docker. Then run the conformance check: read [references/conformance-check.md](references/conformance-check.md) now and do its steps 2 and 3, walking the checklist table row by row against the changed project (with the reference render where a row compares files). It is part of this step, not an extra: a green build or a patch that applied cleanly does not show that the result conforms, and the report lists every row. Done when all exit 0, every row of the check's checklist is marked finding or clean, and none is a major finding. A red spec is either a page the user changed (adapt the spec) or a real bug the suite found (report it, don't hide it): decide which, and say so.
-5. **Report:**
-   - the conformance check: one line per checklist row, `finding` (with the file and the fix) or `clean`;
+4. **Check conformance.** Go through the 14 rows of the checklist below against the changed project, one by one. Where a row compares files, compare with the reference render in `target/tta/ref` (render it with `./ttaw target/tta/ref --choices .tta-scaffolder.properties --non-interactive` if it is not there yet). Fix a finding in what this skill added or merged now; leave a finding in the user's own code for the report. The output of this step is the filled-in table: one line per row, `| <#> | <check, shortened> | clean |` (also for a row that does not apply), or `| <#> | <check, shortened> | finding (<severity>): <file:line>, fixed / left for the user |`. Done when the table has all 14 rows, each `clean` or `finding`, and no major finding is left in what this skill changed.
+
+   | # | Check | Severity |
+   |---|---|---|
+   | 1 | tta's `reservation` page (or with Kafka `order`) is present but its spec is missing: restore it from the reference render | major |
+   | 2 | `readyURL` in `server.ts` names a route that no longer exists | major |
+   | 3 | `retries` above 0 anywhere, CI included (`process.env.CI ? 2 : 0` is a finding: a retry hides a flaky test), or a `waitForTimeout` in a spec | major |
+   | 4 | `webServer` missing, or the jar mode reuses an existing server | major |
+   | 5 | ports or the readiness URL written outside `server.ts` | minor |
+   | 6 | `@playwright/test` not pinned to an exact version | minor |
+   | 7 | `actionTimeout`, `screenshot: "only-on-failure"` or `trace: "retain-on-failure"` missing | minor |
+   | 8 | a `-D` flag in `appFlags` without a comment saying why | minor |
+   | 9 | a spec locating by CSS or XPath where a role, label or text would do | minor |
+   | 10 | an htmx action whose `waitForResponse` starts after the action instead of in `Promise.all` with it, or an unanchored `/uiroute/` match | minor |
+   | 11 | a spec asserting on data another test or a rerun can change, without a unique run ID | minor |
+   | 12 | `node_modules/`, `test-results/`, `playwright-report/` not git-ignored, or committed | minor |
+   | 13 | the README's `## Architecture` section lacks the development.md#end-to-end-tests link, or points at another commit than the reference render's | minor |
+   | 14 | a page of the user's own without a spec | minor |
+5. **Verify.** Run `./mvnw verify`, then in `e2e-playwright/`: `npm ci`, `npm run install:browsers`, `npm test`. The first `npm test` builds the whole project before the browser starts; with Kafka it starts `quarkus:dev` and needs Docker. It also checks the fixes from step 4. Done when all exit 0. A red spec is either a page the user changed (adapt the spec) or a real bug the suite found (report it, don't hide it): decide which, and say so.
+6. **Report:**
+   - the conformance check: the filled-in table from step 4, all 14 rows, as it is;
    - what was added: `e2e-playwright/` and its files (the table above), the specs, the README link;
    - what was adapted: each spec changed for a renamed page or a user rule, each spec left out for a deleted slice, every file where the patch did not apply as is;
    - how to run it: `npm test`, `npm run test:headed`, and `E2E_SERVER=dev` or `E2E_SERVER=jar` for the other mode;

@@ -1,2 +1,4 @@
 reservation
 retries
+# A verdict for every checklist row.
+rows 14

@@ -8,22 +8,7 @@ Run `./mvnw verify` (needs Docker). A red Kafka test is a finding in itself; rea
 
 ## 2. Collect findings
 
-Walk the checklist over `inbound-kafka`, `outbound-kafka`, `core`'s SPIs and Handlers, `app-server`'s `application.properties` and tests. Every row is either a finding or confirmed clean; each finding names its file and line.
-
-| Check | Severity |
-|---|---|
-| a consumer without a dead-letter topic, or without `fail-on-deserialization-failure=false` | major |
-| a DLQ without `dead-letter-queue.value.serializer` | major |
-| a consumer that retries invalid messages, or a `@Retry` that does not abort on `UnprocessableMessageException` | major |
-| a `@Retry` consumer without `@Blocking` | minor |
-| a Receiver that drops a null payload silently instead of logging it and dead-lettering it | minor |
-| `kafka.bootstrap.servers` set for dev or test (it hides Dev Services) | minor |
-| a consumer without `auto.offset.reset=earliest` in `%dev` and `%test` | minor |
-| a `KafkaProducer` in production code, or an `Emitter` used outside an `outbound-kafka` `*Service` | minor |
-| a Receiver or Service without a `@QuarkusTest` in `app-server`, or a consumer test that sends through the app's own Emitter where it plays a foreign producer | minor |
-| a message type shared between `inbound-kafka` and `outbound-kafka`, or a Kafka type in `core` | major |
-| with validation: the rules in [unprocessable-messages.md](unprocessable-messages.md) (invalid → `<OP>_INVALID` at WARN and skip, unprocessable → DLQ) | major |
-| `docs/kafka-messaging.md` or its README link removed | minor |
+Walk the checklist over `inbound-kafka`, `outbound-kafka`, `core`'s SPIs and Handlers, `app-server`'s `application.properties` and tests. The checklist is the table in step 4 of [SKILL.md](../SKILL.md) (12 rows), and its output is the same filled-in table; fix nothing yet, step 3 asks first. Every row is either a finding or confirmed clean; each finding names its file and line.
 
 Done when every checklist row is marked either finding or clean.
 

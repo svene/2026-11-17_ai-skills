@@ -68,7 +68,7 @@ Only the invalid branch differs between kinds of boundary:
    mkdir -p target/tta
    ./ttaw diff --add validation --target target/tta/render > target/tta/validation.patch
    ```
-   `target/tta/` is scratch inside the project: `target/` is git-ignored, and nothing is written outside the project. It starts empty because tta refuses a non-empty directory. Keep it until step 5's report is written (step 4 compares against the renders in it), then delete it.
+   `target/tta/` is scratch inside the project: `target/` is git-ignored, and nothing is written outside the project. It starts empty because tta refuses a non-empty directory. Keep it until step 6's report is written (step 4 compares against the reference render in it), then delete it.
    Exit 2 is a usage error (for example, validation is already present): show the message and stop. Exit 1: show the error and stop. A missing JBang means the user has to install it (<https://www.jbang.dev>). Done when the patch is written. Read it whole before applying it.
 3. **Apply it with judgment.** Before applying, render what tta generates for the current Choices (`./ttaw target/tta/ref --choices .tta-scaffolder.properties --non-interactive`; ignore its `.git`), and compare every file the patch replaces with its copy there, so you know what the user changed.
    - **User rules move into the domain value.** A check the user added to a demo `validate()` (for example `persons` at most 20 in `ReservationReceiver.validate()`) is a business rule. The patch deletes `validate()`; carry the rule into the record as a constraint on its component (`@Max(20) int persons`, with the message the user's check gave if it had its own), so `parse()` enforces it. A rule that no standard constraint expresses becomes a custom constraint or an `@AssertTrue` method on the record; ask the user if it is unclear. Never drop a rule silently.
@@ -80,9 +80,30 @@ Only the invalid branch differs between kinds of boundary:
    - Copy generated files from `target/tta/render` where patching them is pointless. Apply the `.tta-scaffolder.properties` hunk (`validation=true`), so the recorded Choices stay right.
 
    Done when no conflict markers or `*.rej` files are left and every user rule found has a home on a domain value.
-4. **Verify.** Run `./mvnw verify` (with Kafka, the tests need Docker). Then run the conformance check: read [references/conformance-check.md](references/conformance-check.md) now and do its steps 2 and 3, walking the checklist table row by row against the changed project (with the reference render where a row compares files). It is part of this step, not an extra: a green build or a patch that applied cleanly does not show that the result conforms, and the report lists every row. Done when the build is green, every row of the check's checklist is marked finding or clean, and none is a major finding. A red test after moving a user rule is either clashing test data (fix the data) or a rule moved wrongly (fix the rule): decide which, and say so.
-5. **Report:**
-   - the conformance check: one line per checklist row, `finding` (with the file and the fix) or `clean`;
+4. **Check conformance.** Go through the 15 rows of the checklist below against the changed project, one by one. Where a row compares files, compare with the reference render in `target/tta/ref` (render it with `./ttaw target/tta/ref --choices .tta-scaffolder.properties --non-interactive` if it is not there yet). Fix a finding in what this skill added or merged now; leave a finding in the user's own code for the report. The output of this step is the filled-in table: one line per row, `| <#> | <check, shortened> | clean |` (also for a row that does not apply), or `| <#> | <check, shortened> | finding (<severity>): <file:line>, fixed / left for the user |`. Done when the table has all 15 rows, each `clean` or `finding`, and no major finding is left in what this skill changed.
+
+   The rule only sees direct constructor calls in inbound modules. For a reflection-based construction or a mapper library, search for it too.
+
+   | # | Check | Severity |
+   |---|---|---|
+   | 1 | `ValidationArchitectureTest` failures: an inbound class calls a domain value's constructor. One finding per call. | major |
+   | 2 | `@Disabled` on `ValidationArchitectureTest` | major |
+   | 3 | `@Valid`, or constraint annotations, on a Receiver parameter or a DTO in an `inbound-*` module | major |
+   | 4 | a Receiver that passes request fields to a Handler without `parse()`, or checks them inline | major |
+   | 5 | a business rule checked in a Receiver or Handler instead of as a constraint on the domain value | major |
+   | 6 | a `switch` over a `Parsed*` result with a `default` branch (it hides a new case) | minor |
+   | 7 | a domain value that implements `Parsed*` but has no `parse()`, or whose `parse()` throws | major |
+   | 8 | a domain value that validates in `parse()` with its own checks instead of `ConstructorValidation` | minor |
+   | 9 | a Receiver that maps violations itself instead of through `FieldViolation.of`, `ViolationJson.of` or `FormErrors.of` | minor |
+   | 10 | a JSON API Receiver that builds its own 400 instead of calling `BadRequest.of` | minor |
+   | 11 | a Receiver without `<OP>_RECEIVED`, or an invalid branch without `<OP>_INVALID` at WARN | minor |
+   | 12 | a Kafka consumer that breaks the kafka skill's [unprocessable-messages.md](../kafka/references/unprocessable-messages.md) rules | major |
+   | 13 | an HTTP invalid branch with a status other than 400 | minor |
+   | 14 | `core` without its own `quarkus-hibernate-validator` dependency | minor |
+   | 15 | the README's `## Architecture` section lacks the validation.md link | minor |
+5. **Verify.** Run `./mvnw verify` (with Kafka, the tests need Docker). It also checks the fixes from step 4. Done when the build is green. A red test after moving a user rule is either clashing test data (fix the data) or a rule moved wrongly (fix the rule): decide which, and say so.
+6. **Report:**
+   - the conformance check: the filled-in table from step 4, all 15 rows, as it is;
    - what was added: `Parsed*` types and `parse()` on the generated domain values, `ConstructorValidation`, `FieldViolation`, the boundary mappers, `ValidationArchitectureTest`, the tests and the README link;
    - what was adapted: each user rule and the constraint it became; each test value changed because of it; every file where the patch did not apply as is;
    - behaviour changes: every boundary that now enforces a rule it did not before (for example "the htmx form now rejects more than 20 persons too"), any response body that changed for clients;

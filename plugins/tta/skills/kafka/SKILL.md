@@ -39,7 +39,7 @@ The generated `docs/kafka-messaging.md` explains all of this in the project itse
    mkdir -p target/tta
    ./ttaw diff --add kafka --target target/tta/render > target/tta/kafka.patch
    ```
-   `target/tta/` is scratch inside the project: `target/` is git-ignored, and nothing is written outside the project. It starts empty because tta refuses a non-empty directory. Keep it until step 5's report is written (step 4 compares against the renders in it), then delete it.
+   `target/tta/` is scratch inside the project: `target/` is git-ignored, and nothing is written outside the project. It starts empty because tta refuses a non-empty directory. Keep it until step 6's report is written (step 4 compares against the reference render in it), then delete it.
    Exit 2 is a usage error (for example, Kafka is already present): show the message and stop. Exit 1: show the error and stop. A missing JBang means the user has to install it (<https://www.jbang.dev>). Done when the patch is written. Read it whole before applying it: it is the reference for this project's Choices and tta version, and it includes the change to `.tta-scaffolder.properties`.
 3. **Apply it with judgment.**
    - Run `git apply --3way target/tta/kafka.patch`. Files the user never changed apply cleanly. Where the user changed a file, `--3way` merges when the generated version is in git history; otherwise the hunk is a conflict or rejected. To see what the user changed, compare with the reference render (`./ttaw target/tta/ref --choices .tta-scaffolder.properties --non-interactive`; ignore its `.git`). Resolve each one by hand so the result has both the user's edits and the Technique's.
@@ -52,9 +52,25 @@ The generated `docs/kafka-messaging.md` explains all of this in the project itse
    - Apply the `.tta-scaffolder.properties` hunk (`kafka=true`), so the recorded Choices stay right.
 
    Done when `git apply` left nothing unresolved (no conflict markers, no `*.rej` files).
-4. **Verify.** Run `./mvnw verify`; the Kafka tests need Docker. Then run the conformance check: read [references/conformance-check.md](references/conformance-check.md) now and do its steps 2 and 3, walking the checklist table row by row against the changed project (with the reference render where a row compares files). It is part of this step, not an extra: a green build or a patch that applied cleanly does not show that the result conforms, and the report lists every row. Done when the build is green, every row of the check's checklist is marked finding or clean, and none is a major finding.
-5. **Report:**
-   - the conformance check: one line per checklist row, `finding` (with the file and the fix) or `clean`;
+4. **Check conformance.** Go through the 12 rows of the checklist below against the changed project, one by one. Where a row compares files, compare with the reference render in `target/tta/ref` (render it with `./ttaw target/tta/ref --choices .tta-scaffolder.properties --non-interactive` if it is not there yet). Fix a finding in what this skill added or merged now; leave a finding in the user's own code for the report. The output of this step is the filled-in table: one line per row, `| <#> | <check, shortened> | clean |` (also for a row that does not apply), or `| <#> | <check, shortened> | finding (<severity>): <file:line>, fixed / left for the user |`. Done when the table has all 12 rows, each `clean` or `finding`, and no major finding is left in what this skill changed.
+
+   | # | Check | Severity |
+   |---|---|---|
+   | 1 | a consumer without a dead-letter topic, or without `fail-on-deserialization-failure=false` | major |
+   | 2 | a DLQ without `dead-letter-queue.value.serializer` | major |
+   | 3 | a consumer that retries invalid messages, or a `@Retry` that does not abort on `UnprocessableMessageException` | major |
+   | 4 | a `@Retry` consumer without `@Blocking` | minor |
+   | 5 | a Receiver that drops a null payload silently instead of logging it and dead-lettering it | minor |
+   | 6 | `kafka.bootstrap.servers` set for dev or test (it hides Dev Services) | minor |
+   | 7 | a consumer without `auto.offset.reset=earliest` in `%dev` and `%test` | minor |
+   | 8 | a `KafkaProducer` in production code, or an `Emitter` used outside an `outbound-kafka` `*Service` | minor |
+   | 9 | a Receiver or Service without a `@QuarkusTest` in `app-server`, or a consumer test that sends through the app's own Emitter where it plays a foreign producer | minor |
+   | 10 | a message type shared between `inbound-kafka` and `outbound-kafka`, or a Kafka type in `core` | major |
+   | 11 | with validation: the rules in [unprocessable-messages.md](references/unprocessable-messages.md) (invalid → `<OP>_INVALID` at WARN and skip, unprocessable → DLQ) | major |
+   | 12 | `docs/kafka-messaging.md` or its README link removed | minor |
+5. **Verify.** Run `./mvnw verify`; the Kafka tests need Docker. It also checks the fixes from step 4. Done when the build is green.
+6. **Report:**
+   - the conformance check: the filled-in table from step 4, all 12 rows, as it is;
    - what was added: the modules, the `order` slice, the config, the tests, `docs/kafka-messaging.md` and the README link;
    - what was adapted: every file where the patch did not apply as is, and how it was merged;
    - behaviour changes: anything the user's code now does differently (a changed start page, new config keys that override theirs, the Playwright default switching to `dev`);

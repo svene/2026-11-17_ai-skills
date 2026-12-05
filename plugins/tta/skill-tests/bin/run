@@ -182,10 +182,18 @@ verify_fails() {
 }
 
 # regexes_match <regex-file> <text-file>: every non-empty, non-# line must match (extended, case-insensitive).
+# A line `rows <N>` instead requires a table line `| <k> | … | clean …` or `| <k> | … | finding …` for every k from 1 to N:
+# a conformance check that gives a verdict for every checklist row.
 regexes_match() {
-  local re ok=0
+  local re ok=0 k
   while IFS= read -r re || [ -n "$re" ]; do
     [ -z "$re" ] || [ "${re:0:1}" = "#" ] && continue
+    if [[ $re =~ ^rows\ ([0-9]+)$ ]]; then
+      for ((k = 1; k <= BASH_REMATCH[1]; k++)); do
+        grep -Eiq -- "^\s*[|]\s*$k\s*[|].*[|]\s*\**(clean|finding)\b" "$2" || { echo "no verdict for checklist row $k" >>"$log"; ok=1; }
+      done
+      continue
+    fi
     grep -Eiq -- "$re" "$2" || { echo "no match for: $re" >>"$log"; ok=1; }
   done <"$1"
   return $ok
