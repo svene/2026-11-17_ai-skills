@@ -1,10 +1,10 @@
 # Triptych conformance check
 
-Find every deviation, fix only what the user approves, and never commit. The reference for the generated pieces is what tta generated for this project: the file's first version in git history (`git log --follow --diff-filter=A`). While some Technique is still absent, the `--target` tree of `./ttaw diff --add <that technique> --target <tmpdir>` is a fresh render that holds them too.
+Find every deviation, fix only what the user approves, and never commit. The reference for the generated pieces is the reference render: what tta generates for this project's current Choices, `./ttaw "$(mktemp -d)" --choices .tta-scaffolder.properties --non-interactive` (ignore its `.git`; it needs git `user.name` and `user.email`).
 
 ## 1. Make sure the rules run
 
-`app-server` must hold `devsupport/TriptychArchitecture`, `TriptychArchitectureConfig`, `ArchitectureTest`, `QuarkusConventionsTest` and `src/test/resources/archunit.properties`. A missing one is a major finding; restore it from git history. The project owns these files: report any rule it has weakened or removed.
+`app-server` must hold `devsupport/TriptychArchitecture`, `TriptychArchitectureConfig`, `ArchitectureTest`, `QuarkusConventionsTest` and `src/test/resources/archunit.properties`. A missing one is a major finding; restore it from the reference render. The project owns these files: report any rule it has weakened or removed.
 
 Done when surefire reports `ArchitectureTest` and `QuarkusConventionsTest` as run.
 

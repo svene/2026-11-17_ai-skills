@@ -9,6 +9,8 @@ _Avoid_: scaffold (as a separate mode)
 
 **ttaw**: The tta wrapper script in a generated project's root. `./ttaw diff --add <technique>` prints, as a git diff, what tta would have generated for this project's Choices plus the Technique; `--target` keeps the rendered tree.
 
+**Reference render**: What tta generates for a project's current Choices, `./ttaw <new dir> --choices .tta-scaffolder.properties --non-interactive`. The reference of every Technique Conformance Check, and how a skill sees what the user changed. Not a file's first version in git history: that is wrong after a Technique was added later or the history was squashed.
+
 **Choices file**: `.tta-scaffolder.properties` in a generated project's root: the tta version, group ID, artifact ID, package, Java version and one flag per Technique. ttaw reads it, and a Technique skill updates it when it adds a Technique.
 
 **Source repo**: An example repository from which a Technique is extracted. Its business domain (e.g. the supermarket) is illustrative only and never part of a skill.

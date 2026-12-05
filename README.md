@@ -26,7 +26,7 @@ Adding a Technique runs the same five steps in every skill:
 
 No skill commits; the changes are left for you to review as one diff.
 
-A **conformance check** means running the skill on a project that already uses its Technique. It reports where the project deviates from the Technique.
+A **conformance check** means running the skill on a project that already uses its Technique. It reports where the project deviates from the Technique. The reference is what tta generates for the project's current Choices: `./ttaw <new dir> --choices .tta-scaffolder.properties --non-interactive`.
 
 Prerequisites:
 - Java 25 (or 21), and JBang for `./ttaw`.

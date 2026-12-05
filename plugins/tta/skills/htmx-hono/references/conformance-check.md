@@ -1,6 +1,6 @@
 # htmx + Hono conformance check
 
-For a tta project with `htmx-hono=true`. Find every deviation, fix only what the user approves, and never commit. The reference for every comparison below is each generated file's first version in git history (`git log --follow --diff-filter=A`).
+For a tta project with `htmx-hono=true`. Find every deviation, fix only what the user approves, and never commit. The reference for every comparison below is the reference render: what tta generates for this project's current Choices, `./ttaw "$(mktemp -d)" --choices .tta-scaffolder.properties --non-interactive` (ignore its `.git`; it needs git `user.name` and `user.email`).
 
 ## 1. Build
 

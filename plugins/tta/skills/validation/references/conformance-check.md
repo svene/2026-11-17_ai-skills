@@ -1,10 +1,10 @@
 # Validation conformance check
 
-For a tta project with `validation=true`. Find every deviation, fix only what the user approves, and never commit. The reference for the generated pieces is each file's first version in git history (`git log --follow --diff-filter=A`).
+For a tta project with `validation=true`. Find every deviation, fix only what the user approves, and never commit. The reference for the generated pieces is the reference render: what tta generates for this project's current Choices, `./ttaw "$(mktemp -d)" --choices .tta-scaffolder.properties --non-interactive` (ignore its `.git`; it needs git `user.name` and `user.email`).
 
 ## 1. Make sure the rule runs
 
-`app-server` must hold `devsupport/ValidationArchitectureTest` and `src/test/resources/archunit.properties` with `archRule.failOnEmptyShould=true`; `core` must hold `cross/validation/ConstructorValidation` and `FieldViolation`. A missing one is a major finding; restore it from git history. The project owns these files: compare them with their first version and report any rule it has weakened or removed.
+`app-server` must hold `devsupport/ValidationArchitectureTest` and `src/test/resources/archunit.properties` with `archRule.failOnEmptyShould=true`; `core` must hold `cross/validation/ConstructorValidation` and `FieldViolation`. A missing one is a major finding; restore it from the reference render. The project owns these files: compare them with the reference render and report any rule it has weakened or removed.
 
 Done when surefire reports `ValidationArchitectureTest` as run.
 
