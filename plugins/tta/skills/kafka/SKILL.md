@@ -35,18 +35,20 @@ The generated `docs/kafka-messaging.md` explains all of this in the project itse
    Then read `.tta-scaffolder.properties`. With `kafka=true`, Kafka is there already: run the conformance check ([references/conformance-check.md](references/conformance-check.md)), or, for a new message, follow `docs/kafka-messaging.md` ("Adding another message"). Otherwise go on.
 2. **Get the reference patch.** Ask the user to commit or stash first if the working tree is not clean, so the result can be reviewed as one diff. Then:
    ```sh
-   tmp=$(mktemp -d)
-   ./ttaw diff --add kafka --target "$tmp/render" > "$tmp/kafka.patch"
+   rm -rf target/tta
+   mkdir -p target/tta
+   ./ttaw diff --add kafka --target target/tta/render > target/tta/kafka.patch
    ```
+   `target/tta/` is scratch inside the project: `target/` is git-ignored, and nothing is written outside the project. It starts empty because tta refuses a non-empty directory. Delete it after the report.
    Exit 2 is a usage error (for example, Kafka is already present): show the message and stop. Exit 1: show the error and stop. A missing JBang means the user has to install it (<https://www.jbang.dev>). Done when the patch is written. Read it whole before applying it: it is the reference for this project's Choices and tta version, and it includes the change to `.tta-scaffolder.properties`.
 3. **Apply it with judgment.**
-   - Run `git apply --3way "$tmp/kafka.patch"`. Files the user never changed apply cleanly. Where the user changed a file, `--3way` merges when the generated version is in git history; otherwise the hunk is a conflict or rejected. To see what the user changed, compare with the reference render (`./ttaw "$tmp/ref" --choices .tta-scaffolder.properties --non-interactive`; ignore its `.git`). Resolve each one by hand so the result has both the user's edits and the Technique's.
+   - Run `git apply --3way target/tta/kafka.patch`. Files the user never changed apply cleanly. Where the user changed a file, `--3way` merges when the generated version is in git history; otherwise the hunk is a conflict or rejected. To see what the user changed, compare with the reference render (`./ttaw target/tta/ref --choices .tta-scaffolder.properties --non-interactive`; ignore its `.git`). Resolve each one by hand so the result has both the user's edits and the Technique's.
    - Watch the shared files, which most users edit: the parent `pom.xml` (modules), `app-server/pom.xml` (dependencies; keep the user's, such as a health extension), `app-server/src/main/resources/application.properties` (merge the Kafka block into the user's config; keep their keys), `README.md` (the Architecture link; keep the user's sections), `.gitignore`.
    - **The user's own `order` feature:** if `feature.order`, an `Order` type or a topic or channel named `orders` already exists, stop before applying and ask the user how to rename tta's slice. Never merge two features into one package.
    - **A renamed or deleted slice** the patch touches (with htmx-hono, the patch adds the Orders section to the page that `reservation` provides): apply the change to the renamed file; for a deleted one, ask the user where the section goes, or leave it out and say so.
    - **Hand-edited enums and route tables** (`UiRouteName`, `UiEventName`, `routes.ts`, `api.ts`, `index.html` with htmx-hono): add the order entries next to the user's.
    - **With Playwright:** `server.ts` switches its default to `dev`, because the packaged jar can't start without a broker. Keep any other change the user made there.
-   - Copy generated or vendored files from `$tmp/render` instead of patching them.
+   - Copy generated or vendored files from `target/tta/render` instead of patching them.
    - Apply the `.tta-scaffolder.properties` hunk (`kafka=true`), so the recorded Choices stay right.
 
    Done when `git apply` left nothing unresolved (no conflict markers, no `*.rej` files).

@@ -64,13 +64,15 @@ Each component's template (`reservation-page.ts`) sits in its `feature.<x>` pack
    Then read `.tta-scaffolder.properties`. With `htmx-hono=true`, the module is there already: to add a page or component, follow [references/add-page.md](references/add-page.md); otherwise run the conformance check ([references/conformance-check.md](references/conformance-check.md)). Otherwise go on.
 2. **Get the reference patch.** Ask the user to commit or stash first if the working tree is not clean, so the result can be reviewed as one diff. Then:
    ```sh
-   tmp=$(mktemp -d)
-   ./ttaw diff --add htmx-hono --target "$tmp/render" > "$tmp/htmx-hono.patch"
+   rm -rf target/tta
+   mkdir -p target/tta
+   ./ttaw diff --add htmx-hono --target target/tta/render > target/tta/htmx-hono.patch
    ```
+   `target/tta/` is scratch inside the project: `target/` is git-ignored, and nothing is written outside the project. It starts empty because tta refuses a non-empty directory. Delete it after the report.
    Exit 2 is a usage error (for example, htmx-hono is already present): show the message and stop. Exit 1: show the error and stop. A missing JBang means the user has to install it (<https://www.jbang.dev>). Done when the patch is written. Read it whole before applying it.
 3. **Apply it with judgment.**
-   - Run `git apply --3way "$tmp/htmx-hono.patch"`. Files the user never changed apply cleanly; resolve every conflict or rejected hunk by hand so the result has both the user's edits and the Technique's.
-   - **Copy vendored and generated files from `$tmp/render`**, never from the patch text: `package-lock.json`, `js/htmx/4.0.2/htmx.js`, `css/bulma/1.0.4/bulma.min.css`. Compare them byte for byte afterwards.
+   - Run `git apply --3way target/tta/htmx-hono.patch`. Files the user never changed apply cleanly; resolve every conflict or rejected hunk by hand so the result has both the user's edits and the Technique's.
+   - **Copy vendored and generated files from `target/tta/render`**, never from the patch text: `package-lock.json`, `js/htmx/4.0.2/htmx.js`, `css/bulma/1.0.4/bulma.min.css`. Compare them byte for byte afterwards.
    - Watch the shared files the user may have edited: the parent `pom.xml` (the module), `app-server/pom.xml` (the dependency; keep the user's, such as a health extension), `.gitignore` (`node/`, `node_modules/`, `generated/`), `README.md` (the Architecture link; keep the user's sections).
    - **The start page.** `index.html`'s `<main id="app" hx-get=…>` loads `ReservationPage`. If the user's project serves its own `index.html` or something else at `/`, ask which wins, and report it.
    - **A renamed or deleted slice** the patch builds on (`reservation`, with Kafka `order`): the page's Receivers call that slice's Handler. Apply them against the renamed Handler; for a deleted slice, leave its page out, remove its route and event names from `UiRouteName`, `UiEventName`, `routes.ts` and `api.ts`, pick another start page with the user, and say so.

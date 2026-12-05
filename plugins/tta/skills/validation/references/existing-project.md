@@ -2,7 +2,7 @@
 
 For a tta project with `validation=true` whose own slices still take input without `parse()`. The infrastructure (`ConstructorValidation`, `FieldViolation`, the boundary mappers, `ValidationArchitectureTest`) is there already. The work runs in **stages**, one endpoint or consumer each. Each stage is confirmed before it starts and ends on a green `./mvnw verify`, so the user can commit between stages. Never commit yourself.
 
-The pattern for every stage is tta's `reservation` slice in this project (or its copy in the reference render, `./ttaw "$(mktemp -d)" --choices .tta-scaffolder.properties --non-interactive`, if the user changed or deleted it): `Reservation`, `ParsedReservation`, `ReservationTest`, `ReservationReceiver`, and with htmx-hono `ReservationActionReceiver`. Follow its shape; don't write the pieces from memory.
+The pattern for every stage is tta's `reservation` slice in this project (or its copy in the reference render, `./ttaw target/tta/check --choices .tta-scaffolder.properties --non-interactive`, after `rm -rf target/tta/check` (tta refuses a non-empty directory; `target/` is git-ignored), if the user changed or deleted it): `Reservation`, `ParsedReservation`, `ReservationTest`, `ReservationReceiver`, and with htmx-hono `ReservationActionReceiver`. Follow its shape; don't write the pieces from memory.
 
 ## Stage 1..n: one endpoint or consumer per stage
 

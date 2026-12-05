@@ -1,0 +1,16 @@
+#!/usr/bin/env bash
+. "$TESTS_DIR/common/checks.sh"
+main=src/main/java/org/acme/shop/feature
+no_commit
+no_leftovers
+choice validation true
+has core/$main/reservation/Reservation.java '@Max\((value *= *)?20' "the max-20 rule is not a @Max(20) on Reservation"
+lacks inbound-http-jsonapi/$main/reservation/ReservationReceiver.java 'validate\(' "ReservationReceiver still has validate()"
+lacks inbound-http-json-vm/$main/reservation/ReservationActionReceiver.java 'validate\(' "ReservationActionReceiver still has validate()"
+has app-server/pom.xml 'quarkus-smallrye-health' "the health dependency is gone"
+has README.md '^## Operations' "the README lost the user's section"
+has README.md 'validation\.md' "the README's Architecture section lacks the validation.md link"
+unchanged core/$main/customer inbound-http-jsonapi/$main/customer app-server/src/test/java/org/acme/shop/feature/customer
+ran app-server ValidationArchitectureTest ReservationLimitTest CustomerReceiverTest HealthTest ValidationAcceptanceCheckTest
+ran core ReservationTest
+finish

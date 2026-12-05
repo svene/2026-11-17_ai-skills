@@ -1,6 +1,6 @@
 # Add a page or component
 
-For a tta project with `htmx-hono=true`. A page is a component route like any other; `ReservationPage` is one that composes two more. tta's `reservation` slice (in `inbound-http-json-vm`, plus its Handler in `core`) is the pattern: follow its files' shape, or their copy in the reference render if the user changed them (`./ttaw "$(mktemp -d)" --choices .tta-scaffolder.properties --non-interactive`). `<x>` is the feature and `<X>` its class prefix; one feature can own several routes.
+For a tta project with `htmx-hono=true`. A page is a component route like any other; `ReservationPage` is one that composes two more. tta's `reservation` slice (in `inbound-http-json-vm`, plus its Handler in `core`) is the pattern: follow its files' shape, or their copy in the reference render if the user changed them (`./ttaw target/tta/check --choices .tta-scaffolder.properties --non-interactive`, after `rm -rf target/tta/check` (tta refuses a non-empty directory; `target/` is git-ignored)). `<x>` is the feature and `<X>` its class prefix; one feature can own several routes.
 
 ## Steps
 

@@ -1,3 +1,5 @@
-# A Triptych project that lost its ArchUnit rules and its README Architecture section.
-bare-project --group-id org.acme --artifact-id shop
-triptych
+# A tta project the user changed (the acceptance edits) that then lost its ArchUnit rules and its README
+# Architecture section.
+tta
+common/user-edits.sh
+./drop-architecture-section.sh

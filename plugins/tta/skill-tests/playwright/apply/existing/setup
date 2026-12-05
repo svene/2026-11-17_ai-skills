@@ -1,5 +1,5 @@
-# An existing Triptych project with the htmx-hono frontend (Playwright's precondition): besides the example slice, an
-# item slice with a JSON API (GET and POST /items) and no page of its own.
-bare-project --group-id org.acme --artifact-id shop
-triptych
-htmx-hono
+# A tta project with htmx-hono that the user changed: the acceptance edits, and the reservation form's "Persons"
+# label renamed to "Guests" (the generated spec drives the form by that label).
+tta htmx-hono
+common/user-edits.sh
+./rename-label.sh

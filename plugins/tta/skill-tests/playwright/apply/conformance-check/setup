@@ -1,6 +1,3 @@
-# htmx-hono, then Playwright; then drift: the guestbook spec is deleted (fixture-remove) and retries on CI is
+# htmx-hono and Playwright from tta; then drift: the reservation spec is deleted (fixture-remove) and retries on CI is
 # planted (fixture).
-bare-project --group-id org.acme --artifact-id demo-app
-triptych
-htmx-hono
-playwright
+tta htmx-hono playwright

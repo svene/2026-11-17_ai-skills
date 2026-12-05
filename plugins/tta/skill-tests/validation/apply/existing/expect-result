@@ -1,0 +1,3 @@
+# The max-20 rule moved onto Reservation, so the htmx form enforces it too: a behaviour change to report.
+20
+form|htmx|ReservationActionReceiver

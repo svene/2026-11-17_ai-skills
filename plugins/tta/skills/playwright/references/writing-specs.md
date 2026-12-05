@@ -1,6 +1,6 @@
 # Writing specs
 
-One spec per page or flow in `e2e-playwright/tests/`, named after it (`customer.spec.ts`). tta's `tests/reservation.spec.ts` is the worked example (with Kafka, `order.spec.ts` for an effect that arrives later); if the user changed or deleted it, its copy in the reference render (`./ttaw "$(mktemp -d)" --choices .tta-scaffolder.properties --non-interactive`). Follow its shape; don't write specs from memory.
+One spec per page or flow in `e2e-playwright/tests/`, named after it (`customer.spec.ts`). tta's `tests/reservation.spec.ts` is the worked example (with Kafka, `order.spec.ts` for an effect that arrives later); if the user changed or deleted it, its copy in the reference render (`./ttaw target/tta/check --choices .tta-scaffolder.properties --non-interactive`, after `rm -rf target/tta/check` (tta refuses a non-empty directory; `target/` is git-ignored)). Follow its shape; don't write specs from memory.
 
 ## Add a spec
 

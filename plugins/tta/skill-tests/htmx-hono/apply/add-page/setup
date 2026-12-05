@@ -1,4 +1,4 @@
-# A fresh Triptych project with the htmx + Hono frontend and its guestbook example.
-bare-project --group-id org.acme --artifact-id notes
-triptych
-htmx-hono
+# A tta project with htmx-hono that the user changed (the acceptance edits, among them a customer slice with a
+# JSON API only); the skill adds a page for the customers.
+tta htmx-hono
+common/user-edits.sh

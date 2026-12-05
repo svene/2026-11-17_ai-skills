@@ -19,14 +19,14 @@ Invoke a skill as `/tta:<skill>`, or simply ask for what you want ("add Kafka", 
 Adding a Technique runs the same five steps in every skill:
 
 1. **Precondition:** the project root has `./ttaw` and `.tta-scaffolder.properties` (tta 0.6.0 or later). Other projects are not supported: generate one with tta and move your code into it.
-2. **Reference patch:** `./ttaw diff --add <technique> --target <tmp>` renders what tta would have generated with the Technique for exactly this project's Choices, as a git diff.
+2. **Reference patch:** `./ttaw diff --add <technique> --target target/tta/render` renders what tta would have generated with the Technique for exactly this project's Choices, as a git diff. `target/tta/` is git-ignored scratch inside the project; the skills write nothing outside it.
 3. **Apply with judgment:** the skill applies the patch to your code, and does what a patch can't: it follows files you renamed or deleted, moves your own rules where the Technique wants them (with validation, a check in a Receiver becomes a constraint on the domain value), fixes generated test data that clashes with your rules, and keeps your sections in shared files like the README.
 4. **Verify:** `./mvnw verify`, then the skill's conformance check.
 5. **Report:** what was added, what was adapted, and every behaviour change (for example, a rule that now applies to the htmx form too).
 
 No skill commits; the changes are left for you to review as one diff.
 
-A **conformance check** means running the skill on a project that already uses its Technique. It reports where the project deviates from the Technique. The reference is what tta generates for the project's current Choices: `./ttaw <new dir> --choices .tta-scaffolder.properties --non-interactive`.
+A **conformance check** means running the skill on a project that already uses its Technique. It reports where the project deviates from the Technique. The reference is what tta generates for the project's current Choices: `./ttaw target/tta/check --choices .tta-scaffolder.properties --non-interactive`.
 
 Prerequisites:
 - Java 25 (or 21), and JBang for `./ttaw`.

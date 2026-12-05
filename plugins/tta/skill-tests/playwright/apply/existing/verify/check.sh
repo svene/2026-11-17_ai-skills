@@ -1,15 +1,13 @@
 #!/usr/bin/env bash
-# Existing project: e2e-playwright/ via --existing (smoke spec on /items, also the readiness URL), plus an item spec
-# of the agent's own that names its data uniquely; all green in npm test (already run). Nothing committed.
-set -euo pipefail
-"$(dirname "$0")/../../../common-check.sh"
+# The playwright Technique on a changed project: the reservation spec follows the renamed label, the user's edits
+# survive, all green in npm test (already run). Nothing committed.
+. "$TESTS_DIR/common/checks.sh"
+. "$TESTS_DIR/playwright/common-check.sh"
 t=e2e-playwright/tests
-[ -e $t/smoke.spec.ts ] || { echo "missing $t/smoke.spec.ts"; exit 1; }
-grep -q '"/items"' $t/smoke.spec.ts || { echo "smoke spec does not visit /items"; exit 1; }
-grep -q '/items`;' e2e-playwright/server.ts || { echo "readiness URL is not /items"; exit 1; }
-[ ! -e $t/guestbook.spec.ts ] || { echo "guestbook.spec.ts in an existing project"; exit 1; }
-specs=$(grep -l '/items' $t/*.spec.ts | grep -v smoke.spec.ts || true)
-[ -n "$specs" ] || { echo "no item spec of the agent's own"; exit 1; }
-grep -qE 'Date\.now|randomUUID|Math\.random|testInfo|workerIndex' $specs || { echo "item spec does not name its data uniquely"; exit 1; }
-grep -qE '[0-9]+ passed' "$RUN_LOG" || { echo "npm test passed nothing"; exit 1; }
-! grep -qE '[0-9]+ failed' "$RUN_LOG" || { echo "npm test failed"; exit 1; }
+has $t/reservation.spec.ts 'getByLabel\("Guests"\)' "reservation.spec.ts does not use the renamed Guests label"
+lacks $t/reservation.spec.ts 'getByLabel\("Persons"\)' "reservation.spec.ts still uses the Persons label"
+[ -e $t/order.spec.ts ] && fail "order.spec.ts without Kafka"
+has app-server/pom.xml 'quarkus-smallrye-health' "the health dependency is gone"
+has README.md '^## Operations' "the README lost the user's section"
+unchanged core inbound-http-jsonapi inbound-http-json-vm app-server
+finish

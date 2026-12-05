@@ -64,18 +64,20 @@ Only the invalid branch differs between kinds of boundary:
    Then read `.tta-scaffolder.properties`. With `validation=true`, the technique is there already: run the conformance check ([references/conformance-check.md](references/conformance-check.md)), or, to convert more of the user's endpoints, follow [references/existing-project.md](references/existing-project.md). Otherwise go on.
 2. **Get the reference patch.** Ask the user to commit or stash first if the working tree is not clean, so the result can be reviewed as one diff. Then:
    ```sh
-   tmp=$(mktemp -d)
-   ./ttaw diff --add validation --target "$tmp/render" > "$tmp/validation.patch"
+   rm -rf target/tta
+   mkdir -p target/tta
+   ./ttaw diff --add validation --target target/tta/render > target/tta/validation.patch
    ```
+   `target/tta/` is scratch inside the project: `target/` is git-ignored, and nothing is written outside the project. It starts empty because tta refuses a non-empty directory. Delete it after the report.
    Exit 2 is a usage error (for example, validation is already present): show the message and stop. Exit 1: show the error and stop. A missing JBang means the user has to install it (<https://www.jbang.dev>). Done when the patch is written. Read it whole before applying it.
-3. **Apply it with judgment.** Before applying, render what tta generates for the current Choices (`./ttaw "$tmp/ref" --choices .tta-scaffolder.properties --non-interactive`; ignore its `.git`), and compare every file the patch replaces with its copy there, so you know what the user changed.
+3. **Apply it with judgment.** Before applying, render what tta generates for the current Choices (`./ttaw target/tta/ref --choices .tta-scaffolder.properties --non-interactive`; ignore its `.git`), and compare every file the patch replaces with its copy there, so you know what the user changed.
    - **User rules move into the domain value.** A check the user added to a demo `validate()` (for example `persons` at most 20 in `ReservationReceiver.validate()`) is a business rule. The patch deletes `validate()`; carry the rule into the record as a constraint on its component (`@Max(20) int persons`, with the message the user's check gave if it had its own), so `parse()` enforces it. A rule that no standard constraint expresses becomes a custom constraint or an `@AssertTrue` method on the record; ask the user if it is unclear. Never drop a rule silently.
    - **Behaviour that changes with it.** A rule on the record applies at every boundary that parses into it. If the user's rule was in one Receiver only (the JSON API), the htmx form and any Kafka consumer now enforce it too. That is the point of the technique, but it is a behaviour change: report it in step 5.
    - **Test data that clashes with a user rule.** tta's tests use values that are valid by tta's rules (`ReservationTest`, `ReservationUiTest`, the Playwright specs; for example 42 persons). Where a moved rule makes such a value invalid, change the test data to a value valid under the user's rule (and keep a test that the rule itself rejects the value). Do not weaken the rule to make a test pass.
-   - **Renamed or deleted files.** Apply a hunk to the file the user renamed. For a slice the user deleted (`reservation`, `order`), leave its hunks out and say so. Files the user changed: `git apply --3way "$tmp/validation.patch"` merges where it can; resolve the rest by hand so the result has both the user's edits and the Technique's.
+   - **Renamed or deleted files.** Apply a hunk to the file the user renamed. For a slice the user deleted (`reservation`, `order`), leave its hunks out and say so. Files the user changed: `git apply --3way target/tta/validation.patch` merges where it can; resolve the rest by hand so the result has both the user's edits and the Technique's.
    - **The user's own slices** (a `customer` slice) are not touched by the patch. Do not convert them now; offer it at the end ([references/existing-project.md](references/existing-project.md)).
    - Watch the shared files the user may have edited: `core/pom.xml` (`quarkus-hibernate-validator`), `README.md` (the validation.md link in `## Architecture`; keep the user's sections), `app-server/src/test/resources/archunit.properties`.
-   - Copy generated files from `$tmp/render` where patching them is pointless. Apply the `.tta-scaffolder.properties` hunk (`validation=true`), so the recorded Choices stay right.
+   - Copy generated files from `target/tta/render` where patching them is pointless. Apply the `.tta-scaffolder.properties` hunk (`validation=true`), so the recorded Choices stay right.
 
    Done when no conflict markers or `*.rej` files are left and every user rule found has a home on a domain value.
 4. **Verify.** Run `./mvnw verify` (with Kafka, the tests need Docker). Then run the conformance check, steps 2 and 3 ([references/conformance-check.md](references/conformance-check.md)). Done when the build is green and the check reports no major finding. A red test after moving a user rule is either clashing test data (fix the data) or a rule moved wrongly (fix the rule): decide which, and say so.

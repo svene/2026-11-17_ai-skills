@@ -53,8 +53,28 @@ commit_all() {
   (cd "$project" && { [ -d .git ] || git init -q; } && git add -A && git commit -q --allow-empty -m "$1") >>"$log" 2>&1
 }
 
+# tta_generate [technique…]: generate $project with tta $TTA_VERSION (versions.env), always as shop / org.acme /
+# org.acme.shop / Java 21. tta makes the git repo and one commit per step.
+TTA_TECHNIQUES="kafka htmx-hono validation playwright"
+tta_generate() {
+  local t on flags=()
+  [ -n "${TTA_VERSION:-}" ] || { echo "setup: TTA_VERSION is not set (versions.env)" | tee -a "$log"; return 1; }
+  for on in "$@"; do
+    case " $TTA_TECHNIQUES " in *" $on "*) ;; *) echo "setup: unknown Technique $on" | tee -a "$log"; return 1 ;; esac
+  done
+  for t in $TTA_TECHNIQUES; do
+    case " $* " in *" $t "*) flags+=("--$t") ;; *) flags+=("--no-$t") ;; esac
+  done
+  rmdir "$project" 2>/dev/null
+  echo "== setup: tta $TTA_VERSION ${flags[*]}" >>"$log"
+  jbang --quiet "https://github.com/svene/2026-11-29_tta-scaffolder/releases/download/v$TTA_VERSION/tta-scaffolder.jar" \
+    "$project" --non-interactive --artifact-id shop --group-id org.acme --package org.acme.shop --java 21 "${flags[@]}" >>"$log" 2>&1
+}
+
 # setup <case-dir>: build the project from the case's `setup` chain, the optional `fixture/` overlay and `fixture-remove` list.
-# Each setup line: <skill>[/<script>] [args...]; runs $PLUGIN_DIR/skills/<skill>/scripts/<script|run.sh> <project-dir> [args...]
+# Each setup line: tta [technique...]: generates the project with tta (see tta_generate)
+# or <skill>[/<script>] [args...]; runs $PLUGIN_DIR/skills/<skill>/scripts/<script|run.sh> <project-dir> [args...]
+# or common/<script> [args...]: runs $TESTS_DIR/common/<script> <project-dir> [args...]
 # or ./<script> [args...]: runs <case-dir>/<script> <project-dir> [args...]
 setup() {
   local c=$1 line step skill script args
@@ -64,7 +84,15 @@ setup() {
       line=${line%%#*}; read -r -a args <<<"$line"; [ ${#args[@]} -eq 0 ] && continue
       step=${args[0]}; args=("${args[@]:1}")
       local s
-      if [ "${step:0:2}" = ./ ]; then
+      if [ "$step" = tta ]; then
+        # tta [technique…]: generate the project with the pinned tta, the listed Techniques on, the others off.
+        tta_generate "${args[@]}" || { echo "setup step failed: tta ${args[*]} (see log)"; return 1; }
+        continue
+      elif [ "${step%%/*}" = common ]; then
+        # common/<script>: a script shared by several cases, in $TESTS_DIR/common/.
+        case $step in *..*|common/*/*) echo "setup: common script must sit in $TESTS_DIR/common: $step" | tee -a "$log"; return 1 ;; esac
+        skill=common script=${step#common/} s="$TESTS_DIR/common/$script"
+      elif [ "${step:0:2}" = ./ ]; then
         # ./<script>: a script of the case itself, for setup no skill provides.
         case $step in *..*|./*/*) echo "setup: case script must sit in the case directory: $step" | tee -a "$log"; return 1 ;; esac
         skill=case script=${step#./} s="$c/${step#./}"
@@ -109,7 +137,7 @@ verify_project() {
   done
   if [ -x "$v/check.sh" ]; then
     echo "== verify: check.sh" >>"$log"
-    (cd "$project" && RUN_LOG="$log" "$v/check.sh") >>"$log" 2>&1 || { echo "verify: check.sh failed"; return 1; }
+    (cd "$project" && RUN_LOG="$log" TESTS_DIR="$TESTS_DIR" "$v/check.sh") >>"$log" 2>&1 || { echo "verify: check.sh failed"; return 1; }
   fi
   return 0
 }
@@ -212,7 +240,7 @@ run_claude() {
   local c=$1 iso out="$run/claude.jsonl" res sub
   # --bare needs ANTHROPIC_API_KEY (it never reads OAuth); otherwise isolate via setting sources.
   if [ -n "${ANTHROPIC_API_KEY:-}" ]; then iso=(--bare); else iso=(--setting-sources project --strict-mcp-config); fi
-  local allowed="Read Edit Write Glob Grep Skill Bash(mvn:*) Bash(./mvnw:*) Bash(npm:*) Bash(npx:*) Bash(git:*) Bash(ls:*) Bash(cat:*) Bash(head:*) Bash(tail:*) Bash(find:*) Bash(grep:*) Bash(wc:*) Bash($PLUGIN_DIR/skills/*) Bash(bash $PLUGIN_DIR/skills/*)"
+  local allowed="Read Edit Write Glob Grep Skill Bash(mvn:*) Bash(./mvnw:*) Bash(npm:*) Bash(npx:*) Bash(git:*) Bash(ls:*) Bash(cat:*) Bash(head:*) Bash(tail:*) Bash(find:*) Bash(grep:*) Bash(wc:*) Bash(./ttaw:*) Bash(rm -rf target/tta:*) Bash(diff:*) Bash(mkdir:*) Bash(cp:*) Bash($PLUGIN_DIR/skills/*) Bash(bash $PLUGIN_DIR/skills/*)"
   echo "== claude -p ${iso[*]} --model $MODEL --max-budget-usd $MAX_BUDGET_USD --max-turns $MAX_TURNS" >>"$log"
   (cd "$project" && claude -p "${iso[@]}" --plugin-dir "$PLUGIN_DIR" --model "$MODEL" \
       --max-budget-usd "$MAX_BUDGET_USD" --max-turns "$MAX_TURNS" \
@@ -238,7 +266,7 @@ cases_of() { # <skill> <kind> -> case names
 skills_with_tests() {
   local d
   for d in "$TESTS_DIR"/*/; do
-    d=$(basename "$d"); [ "$d" = bin ] && continue
+    d=$(basename "$d"); case $d in bin|common) continue ;; esac
     [ -d "$TESTS_DIR/$d/fresh" ] || [ -d "$TESTS_DIR/$d/apply" ] && echo "$d"
   done
   return 0

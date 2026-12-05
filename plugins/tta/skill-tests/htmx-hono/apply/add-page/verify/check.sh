@@ -1,20 +1,24 @@
 #!/usr/bin/env bash
-# The note page follows the technique (route enum, routes.ts entry, API client, a UiRouteSource, no literal
-# mutation URL, linked from the guestbook through nameUrl), the example still works, the hidden check and a note
-# UI test of the agent's own ran, nothing committed.
+# The customer page follows the technique (route enum, routes.ts entry, API client, a UiRouteSource, no literal
+# mutation URL, linked from the reservation page through nameUrl), the reservation page still works, the JSON API
+# and the user's other edits are untouched, the hidden check and a customer UI test of the agent's own ran,
+# nothing committed.
 set -euo pipefail
-m=inbound-http-json-vm p=org/acme/notes
-h=$m/src/main/java/$p/cross/htmlrender
-ls core/src/main/java/$p/feature/note/*.java >/dev/null 2>&1 || { echo "no note Handler in core"; exit 1; }
-grep -q '^    NotePage,\?$' $h/UiRouteName.java || { echo "NotePage not in UiRouteName"; exit 1; }
-grep -qE '^\s*NotePage:' $h/routes.ts || { echo "NotePage not in routes.ts"; exit 1; }
-grep -q 'satisfies Record<UiRouteName, RouteDefinition>' $h/routes.ts || { echo "routes.ts lost satisfies"; exit 1; }
-grep -q 'new NoteActionResourceClient(' $h/api.ts || { echo "no NoteActionResourceClient in api.ts"; exit 1; }
-grep -q 'implements UiRouteSource' $m/src/main/java/$p/feature/note/*.java || { echo "no note UiRouteSource"; exit 1; }
-! grep -rnE 'hx-(post|put|patch|delete)="[^$]' $m/src/main/java || { echo "literal mutation URL"; exit 1; }
-grep -rq 'nameUrl("NotePage")' $m/src/main/java/$p/feature/example/ || { echo "guestbook does not link NotePage via nameUrl"; exit 1; }
-! git log --format=%s | grep -qiv '^\(Bare project\|skilltest:\)' || { echo "unexpected commit"; exit 1; }
-r=app-server/target/surefire-reports
-grep -q 'Tests run: 3, Failures: 0, Errors: 0, Skipped: 0' $r/*NoteUiCheckTest.txt || { echo "NoteUiCheckTest did not run cleanly"; exit 1; }
-grep -q 'Tests run: 4, Failures: 0, Errors: 0, Skipped: 0' $r/*ExampleUiTest.txt || { echo "ExampleUiTest did not run cleanly"; exit 1; }
-ls $r | grep -v NoteUiCheckTest | grep -q 'Note.*Test.txt' || { echo "no note test of the agent's own"; exit 1; }
+. "$TESTS_DIR/common/checks.sh"
+
+m=inbound-http-json-vm p=org/acme/shop
+h=$m/src/main/java/$p/cross/htmlrender/app
+has $h/UiRouteName.java '^    CustomerPage,?$' "CustomerPage not in UiRouteName"
+has $h/routes.ts '^\s*CustomerPage:' "CustomerPage not in routes.ts"
+has $h/routes.ts 'satisfies Record<UiRouteName, RouteDefinition>' "routes.ts lost satisfies"
+has $h/api.ts 'new CustomerActionReceiverClient\(' "no CustomerActionReceiverClient in api.ts"
+grep -qs 'implements UiRouteSource' $m/src/main/java/$p/feature/customer/*.java || fail "no customer UiRouteSource"
+! grep -rnE 'hx-(post|put|patch|delete)="[^$]' $m/src/main/java || fail "literal mutation URL"
+grep -rqs 'nameUrl("CustomerPage")' $m/src/main/java/$p/feature/reservation/ || fail "the reservation page does not link CustomerPage via nameUrl"
+unchanged inbound-http-jsonapi app-server/pom.xml app-server/src/test/java/$p/feature/customer/CustomerReceiverTest.java
+has README.md '^## Operations$' "the user's Operations section is gone"
+no_commit
+no_leftovers
+ran app-server CustomerUiCheckTest ReservationUiTest CustomerReceiverTest ReservationLimitTest HealthTest ArchitectureTest
+ls app-server/target/surefire-reports/ 2>/dev/null | grep -v CustomerUiCheckTest | grep -q 'TEST-.*Customer.*Ui.*Test.xml' || fail "no customer UI test of the agent's own"
+finish

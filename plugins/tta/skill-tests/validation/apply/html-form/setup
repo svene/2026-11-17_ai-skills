@@ -1,6 +1,0 @@
-# An existing Triptych project with the htmx + Hono frontend and an item form in its technique shape: ItemUiReceiver
-# serves the ItemForm route, ItemActionResource takes the POST. The POST builds the domain value with its
-# constructor and parses the quantity with Integer.parseInt.
-bare-project --group-id org.acme --artifact-id shop
-triptych
-htmx-hono

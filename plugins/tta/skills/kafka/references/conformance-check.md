@@ -1,6 +1,6 @@
 # Kafka conformance check
 
-For a tta project with `kafka=true`. Find every deviation, fix only what the user approves, and never commit. `docs/kafka-messaging.md` and the generated `order` slice are the reference; if the user changed or deleted the slice, use its copy in the reference render: what tta generates for this project's current Choices, `./ttaw "$(mktemp -d)" --choices .tta-scaffolder.properties --non-interactive` (ignore its `.git`; it needs git `user.name` and `user.email`).
+For a tta project with `kafka=true`. Find every deviation, fix only what the user approves, and never commit. `docs/kafka-messaging.md` and the generated `order` slice are the reference; if the user changed or deleted the slice, use its copy in the reference render: what tta generates for this project's current Choices, `./ttaw target/tta/check --choices .tta-scaffolder.properties --non-interactive`, after `rm -rf target/tta/check` (tta refuses a non-empty directory; `target/` is git-ignored) (ignore its `.git`; it needs git `user.name` and `user.email`).
 
 ## 1. Build
 
