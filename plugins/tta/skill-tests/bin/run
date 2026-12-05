@@ -36,12 +36,25 @@ while [ $# -gt 0 ]; do
 done
 
 [ -f "$here/versions.env" ] && { set -a; . "$here/versions.env"; set +a; }
-# One run at a time per machine: every Quarkus test binds the fixed test port 8081, so a parallel run
-# fails with QuarkusBindException (1 error, the other @QuarkusTests skipped). A second bin/run waits here.
-if command -v flock >/dev/null; then
-  exec 9>"${TMPDIR:-/tmp}/tta-skill-tests.lock"
-  flock -n 9 || { echo "waiting for another bin/run to finish (shared Quarkus test port)" >&2; flock 9; }
-fi
+# Playwright cases run one at a time per machine: their e2e suites use fixed ports (the jar on 8089, or in a kafka
+# project dev mode on 8080, reusing a server that is already running), so two at once would clash or test each
+# other's server. The lock is held for the whole case, because the agent runs `npm test` itself during an apply
+# run. Other cases run in parallel: since tta 0.6.2 the Quarkus tests take a free port.
+# uses_playwright <skill> <case-dir> [project-dir]: the case's project gets Playwright.
+uses_playwright() {
+  [ "$1" = playwright ] && return 0
+  [ -f "$2/setup" ] && grep -qE '^tta( .*)? playwright( |$)' "$2/setup" && return 0
+  compgen -G "$2/fixture/e2e*" >/dev/null && return 0
+  [ -n "${3:-}" ] && compgen -G "$3/e2e*/package.json" >/dev/null && return 0
+  return 1
+}
+# playwright_lock / playwright_unlock: hold the machine-wide Playwright lock (where flock exists).
+playwright_lock() {
+  command -v flock >/dev/null || return 0
+  exec 9>"${TMPDIR:-/tmp}/tta-skill-tests-playwright.lock"
+  flock -n 9 || { echo "waiting for another Playwright case to finish (fixed e2e ports)" >&2; flock 9; }
+}
+playwright_unlock() { command -v flock >/dev/null && exec 9>&-; return 0; }
 # Deterministic identity for commits the runner makes in throwaway projects.
 export GIT_AUTHOR_NAME=skilltest GIT_AUTHOR_EMAIL=skilltest@localhost
 export GIT_COMMITTER_NAME=skilltest GIT_COMMITTER_EMAIL=skilltest@localhost
@@ -203,12 +216,15 @@ run_case() {
   load_config "$c"
   if ! why=$(requirements_met "$c"); then echo "SKIP $skill $kind/$name ($why)"; return 0; fi
 
+  local locked=0
+  uses_playwright "$skill" "$c" && { playwright_lock; locked=1; }
   run=$(mktemp -d -t skilltest-XXXXXX); log="$run/log.txt"; project="$run/project"; : >"$log"
   result() {
     local r=PASS where=""
     [ "$status" -ne 0 ] && r=FAIL
     if [ "$status" -eq 0 ] && [ $keep -eq 0 ]; then rm -rf "$run"; else where=" (kept: $run)"; fi
     echo "$r $skill $kind/$name total_cost_usd=$cost num_turns=$turns denials=$denied$where"
+    [ "$locked" -eq 1 ] && playwright_unlock
     return "$status"
   }
 
@@ -283,6 +299,7 @@ if [ "${pos[1]:-}" = verify ]; then
   name=${pos[3]:-$(cases_of "$skill" apply | head -1)}; c="$TESTS_DIR/$skill/apply/$name"
   [ -d "$c" ] || die "no test case $c"
   run=$(mktemp -d -t skilltest-verify-XXXXXX); log="$run/log.txt"; : >"$log"
+  uses_playwright "$skill" "$c" "$project" && playwright_lock
   if verify_project "$c" && verify_fails "$c"; then
     echo "PASS $skill apply/$name (manual) (log: $log)"; exit 0
   else
