@@ -16,7 +16,7 @@ bin/run <skill> verify <project-dir> [<case>]  # judge a human's run exactly lik
 
 Options: `--model <alias>` overrides the model, `--keep` keeps the run dir even on a pass.
 
-Runs are serialised per machine (a lock in `$TMPDIR`, where `flock` exists): every Quarkus test binds the fixed test port 8081, and two runs at once fail with `QuarkusBindException`, 1 error and the other Quarkus tests skipped. A second `bin/run` waits for the first. That includes an agent's own `./mvnw verify` inside an apply run, so don't start a separate run alongside one either.
+Playwright cases run one at a time per machine (a lock in `$TMPDIR`, where `flock` exists). A Playwright case is the playwright skill's, or one whose setup says `tta … playwright`, or one whose fixture has an `e2e*/` folder. Their e2e suites use fixed ports: the jar on 8089, or dev mode on 8080 in a kafka project, which reuses a server that is already running. Two at once would clash or test each other's server. The lock is held for the whole case, including the agent's own `npm test`, and a second Playwright case waits for it. Other cases run in parallel: since tta 0.6.2, generated projects run their Quarkus tests on a free port.
 
 Each case prints one line, `PASS|FAIL|SKIP <skill> <kind>/<case> total_cost_usd=… num_turns=… denials=…`, and the exit code is non-zero if any case failed. Every run happens in a fresh `mktemp -d` outside the repo. It is deleted on a pass and kept on a failure or with `--keep`, and holds `log.txt`, the `claude` transcript (`claude.jsonl`) and the final reply (`result.txt`).
 
