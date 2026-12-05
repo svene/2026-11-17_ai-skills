@@ -1,0 +1,4 @@
+# The acceptance scenario: a tta project with htmx-hono that the user changed (a customer slice, the max-20 rule in
+# ReservationReceiver.validate(), a health dependency, a README section). The skill adds Kafka.
+tta htmx-hono
+common/user-edits.sh

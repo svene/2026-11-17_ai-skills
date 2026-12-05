@@ -1,0 +1,4 @@
+# A tta project the user changed (the acceptance edits); the skill adds an outbound HTTP client module by hand,
+# since tta has no flag for it.
+tta
+common/user-edits.sh

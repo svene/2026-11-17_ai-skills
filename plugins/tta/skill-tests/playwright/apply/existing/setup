@@ -1,0 +1,5 @@
+# A tta project with htmx-hono that the user changed: the acceptance edits, and the reservation form's "Persons"
+# label renamed to "Guests" (the generated spec drives the form by that label).
+tta htmx-hono
+common/user-edits.sh
+./rename-label.sh

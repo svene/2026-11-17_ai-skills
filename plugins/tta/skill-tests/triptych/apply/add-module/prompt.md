@@ -1,0 +1,1 @@
+Use the triptych skill to add an `outbound-httpclient` Technology module to this project that serves the reservation feature (for example, notifying an external system when a reservation is accepted). I confirm in advance: go ahead without asking. Do not commit.

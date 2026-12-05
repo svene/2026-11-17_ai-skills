@@ -1,0 +1,5 @@
+order
+Docker|Dev Services
+# Step 4 ran the conformance check, and step 5 reports it row by row: a bullet with a verdict.
+conformance check
+(^\s*([-*]|\|).{0,200}\b(clean|finding)\b|(every|all( [0-9]+)?) (checklist )?rows? (of the checklist )?(is|are|was|were) clean)

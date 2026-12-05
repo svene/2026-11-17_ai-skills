@@ -1,0 +1,3 @@
+# A project that used the technique, then drifted: ValidationArchitectureTest was deleted (fixture-remove), and
+# an inbound class now builds a Reservation with its constructor (fixture).
+tta htmx-hono validation

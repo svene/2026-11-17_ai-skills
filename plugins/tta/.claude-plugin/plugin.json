@@ -1,0 +1,10 @@
+{
+  "name": "tta",
+  "description": "Skills that add tta Techniques (triptych feature slices, Kafka, htmx + Hono, validation, Playwright) to a Quarkus project made by the tta Scaffolder, keeping the user's own changes.",
+  "author": {
+    "name": "Sven Ehrke"
+  },
+  "homepage": "https://github.com/svene/2026-11-17_ai-skills",
+  "repository": "https://github.com/svene/2026-11-17_ai-skills",
+  "license": "MIT"
+}

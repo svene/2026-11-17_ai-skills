@@ -1,0 +1,5 @@
+# A tta project the user changed (the acceptance edits) that then lost its ArchUnit rules and its README
+# Architecture section.
+tta
+common/user-edits.sh
+./drop-architecture-section.sh
