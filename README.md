@@ -21,7 +21,7 @@ Adding a Technique runs the same six steps in every skill:
 1. **Precondition:** the project root has `./ttaw` and `.tta-scaffolder.properties` (tta 0.6.0 or later). Other projects are not supported: generate one with tta and move your code into it.
 2. **Reference patch:** `./ttaw diff --add <technique> --target target/tta/render` renders what tta would have generated with the Technique for exactly this project's Choices, as a git diff. `target/tta/` is git-ignored scratch inside the project; the skills write nothing outside it.
 3. **Apply with judgment:** the skill applies the patch to your code, and does what a patch can't: it follows files you renamed or deleted, moves your own rules where the Technique wants them (with validation, a check in a Receiver becomes a constraint on the domain value), fixes generated test data that clashes with your rules, and keeps your sections in shared files like the README.
-4. **Check conformance:** the skill marks each row of its conformance checklist as finding or clean, compared with the reference render. It fixes findings in what it changed itself and reports findings in your own code.
+4. **Check conformance:** the skill marks each row of its conformance checklist as finding or clean, compared with the reference render. It fixes findings in what it changed itself and reports findings in your own code. In a project from tta 0.7 or later, `./mvnw verify` checks many rows itself (the `*ConventionsTest` classes), and the skill marks those rows `build`.
 5. **Verify:** `./mvnw verify`, which also checks the fixes from step 4.
 6. **Report:** the checklist row by row, what was added, what was adapted, and every behaviour change (for example, a rule that now applies to the htmx form too).
 

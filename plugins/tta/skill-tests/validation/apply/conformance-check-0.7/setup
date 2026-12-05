@@ -1,0 +1,3 @@
+# A project from tta 0.7, whose build checks most validation rows itself, that drifted: an inbound class now builds
+# a Reservation with its constructor (fixture), which ValidationArchitectureTest catches in ./mvnw verify.
+tta htmx-hono validation

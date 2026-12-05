@@ -82,27 +82,27 @@ Each component's template (`reservation-page.ts`) sits in its `feature.<x>` pack
    - Apply the `.tta-scaffolder.properties` hunk (`htmx-hono=true`), so the recorded Choices stay right.
 
    Done when no conflict markers or `*.rej` files are left.
-4. **Check conformance.** Go through the 17 rows of the checklist below against the changed project, one by one. Where a row compares files, compare with the reference render in `target/tta/ref` (render it with `./ttaw target/tta/ref --choices .tta-scaffolder.properties --non-interactive` if it is not there yet). Fix a finding in what this skill added or merged now; leave a finding in the user's own code for the report. The output of this step is the filled-in table: one line per row, `| <#> | <check, shortened> | clean |` (also for a row that does not apply), or `| <#> | <check, shortened> | finding (<severity>): <file:line>, fixed / left for the user |`. Done when the table has all 17 rows, each `clean` or `finding`, and no major finding is left in what this skill changed.
+4. **Check conformance.** Go through the 17 rows of the checklist below against the changed project, one by one. Check the rows by hand, except in a project from tta 0.7 or later (`scaffolder-version` in `.tta-scaffolder.properties`) that has `HtmxHonoConventionsTest` in `app-server/src/test/java/`, not `@Disabled`: there `./mvnw verify` checks the rows marked in the Build column. Give a `yes` row the verdict `build` (`| <#> | <check, shortened> | build |`); step 5's green build confirms it, and a test that fails there is a finding, fixed like any other. Check the by-hand part of a `part` row and give it `clean` or `finding`. Where a row compares files, compare with the reference render in `target/tta/ref` (render it with `./ttaw target/tta/ref --choices .tta-scaffolder.properties --non-interactive` if it is not there yet). Fix a finding in what this skill added or merged now; leave a finding in the user's own code for the report. The output of this step is the filled-in table: one line per row, `| <#> | <check, shortened> | clean |` (also for a row that does not apply), or `| <#> | <check, shortened> | finding (<severity>): <file:line>, fixed / left for the user |`. Done when the table has all 17 rows, each `clean`, `finding` or `build`, and no major finding is left in what this skill changed.
 
-   | # | Check | Severity |
-   |---|---|---|
-   | 1 | `routes` in `routes.ts` lacks `satisfies Record<UiRouteName, RouteDefinition>` | major |
-   | 2 | a hand-written VM type in TS: a `type`/`interface` for a view model outside `generated/types/` | major |
-   | 3 | a literal URL in a mutation attribute: an `hx-post`, `hx-put`, `hx-patch` or `hx-delete` value that is not a call on an API client from `api.ts` (`${<x>Api.…()}`) | major |
-   | 4 | an `hx-*` verb that differs from the HTTP annotation of the Java method its URL comes from (`hx-post` on a `@PUT` method). Match each mutation attribute to its `*ActionReceiver` method through the client call | major |
-   | 5 | a `*ActionReceiver` method returning anything but `Response` (`void`, `Uni<…>`, an entity) | major |
-   | 6 | an action that answers success with a body to swap instead of 204 + `HX-Trigger` (or `HX-Redirect`), or invalid input with anything but a 400 form envelope | minor |
-   | 7 | a literal URL in `hx-get`, or a literal event name in `hx-trigger`, instead of `nameUrl`/`nameIdUrl`/`eventName` | minor |
-   | 8 | `String(` on a template result outside `render.ts` | minor |
-   | 9 | `hx-hono.ts` no longer sets `Accept` in `htmx_config_request` | major |
-   | 10 | 5xx missing from `htmx.config.noSwap`, or no `#error-banner` in `index.html` | major |
-   | 11 | `index.html` does not link the vendored Bulma (`/css/bulma/<version>/bulma.min.css`), or loads it from a CDN, unless the project deliberately uses another CSS framework | minor |
-   | 12 | `index.html` loads the bundle before htmx, or either `<script>` is `defer`red, `async` or a module | major |
-   | 13 | a `cross.devreload` bean without `@IfBuildProfile("dev")` | major |
-   | 14 | `tsc --noEmit` (the `typecheck` execution) missing from the module pom, or bound to a phase after `verify` | major |
-   | 15 | `generated/`, `node/` or `node_modules/` not git-ignored, or committed | minor |
-   | 16 | typescript-generator driven by gmavenplus or another script instead of its two plugin executions: a deviation from the technique, recorded in the report | minor |
-   | 17 | the README's `## Architecture` section lacks the htmx + Hono link (htmx-hono's `architecture.md`), or it was changed from its generated version | minor |
+   | # | Check | Severity | Build (tta ≥ 0.7) |
+   |---|---|---|---|
+   | 1 | `routes` in `routes.ts` lacks `satisfies Record<UiRouteName, RouteDefinition>` | major | yes |
+   | 2 | a hand-written VM type in TS: a `type`/`interface` for a view model outside `generated/types/` | major | part: a type named `*VM`; by hand: a view-model type with another name |
+   | 3 | a literal URL in a mutation attribute: an `hx-post`, `hx-put`, `hx-patch` or `hx-delete` value that is not a call on an API client from `api.ts` (`${<x>Api.…()}`) | major | yes |
+   | 4 | an `hx-*` verb that differs from the HTTP annotation of the Java method its URL comes from (`hx-post` on a `@PUT` method). Match each mutation attribute to its `*ActionReceiver` method through the client call | major | yes |
+   | 5 | a `*ActionReceiver` method returning anything but `Response` (`void`, `Uni<…>`, an entity) | major | yes |
+   | 6 | an action that answers success with a body to swap instead of 204 + `HX-Trigger` (or `HX-Redirect`), or invalid input with anything but a 400 form envelope | minor | — |
+   | 7 | a literal URL in `hx-get`, or a literal event name in `hx-trigger`, instead of `nameUrl`/`nameIdUrl`/`eventName` | minor | yes |
+   | 8 | `String(` on a template result outside `render.ts` | minor | yes |
+   | 9 | `hx-hono.ts` no longer sets `Accept` in `htmx_config_request` | major | yes |
+   | 10 | 5xx missing from `htmx.config.noSwap`, or no `#error-banner` in `index.html` | major | yes |
+   | 11 | `index.html` does not link the vendored Bulma (`/css/bulma/<version>/bulma.min.css`), or loads it from a CDN, unless the project deliberately uses another CSS framework | minor | part: a Bulma link that is not the vendored path; by hand: no Bulma and no deliberate other CSS framework |
+   | 12 | `index.html` loads the bundle before htmx, or either `<script>` is `defer`red, `async` or a module | major | yes |
+   | 13 | a `cross.devreload` bean without `@IfBuildProfile("dev")` | major | yes |
+   | 14 | `tsc --noEmit` (the `typecheck` execution) missing from the module pom, or bound to a phase after `verify` | major | yes |
+   | 15 | `generated/`, `node/` or `node_modules/` not git-ignored, or committed | minor | part: not git-ignored; by hand: committed |
+   | 16 | typescript-generator driven by gmavenplus or another script instead of its two plugin executions: a deviation from the technique, recorded in the report | minor | — |
+   | 17 | the README's `## Architecture` section lacks the htmx + Hono link (htmx-hono's `architecture.md`), or it was changed from its generated version | minor | part: the link; by hand: changed from its generated version |
 5. **Verify.** Run `./mvnw verify`. The first build downloads Node and the npm packages. It also checks the fixes from step 4. Done when the build is green.
 6. **Report:**
    - the conformance check: the filled-in table from step 4, all 17 rows, as it is;

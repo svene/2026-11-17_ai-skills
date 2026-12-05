@@ -8,7 +8,7 @@ Run `./mvnw verify`. A red `tsc` or `*UiTest` is a finding in itself; read its e
 
 ## 2. Collect findings
 
-Walk the checklist over `inbound-http-json-vm`, `index.html`, the module pom and `.gitignore`. The checklist is the table in step 4 of [SKILL.md](../SKILL.md) (17 rows), and its output is the same filled-in table; fix nothing yet, step 3 asks first. Every row is either a finding or confirmed clean. Several rows are searches; each finding names its file and line.
+Walk the checklist over `inbound-http-json-vm`, `index.html`, the module pom and `.gitignore`. The checklist is the table in step 4 of [SKILL.md](../SKILL.md) (17 rows), and its output is the same filled-in table; fix nothing yet, step 3 asks first. From tta 0.7, a row marked in the table's Build column gets its verdict from that build, when step 4 of SKILL.md says the build checks it: `build` when the test passed, a finding when it failed. Every row is a finding, confirmed clean, or `build`. Several rows are searches; each finding names its file and line.
 
 Done when every checklist row is marked either finding or clean.
 
