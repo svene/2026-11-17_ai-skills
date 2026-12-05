@@ -1,0 +1,60 @@
+---
+name: kafka
+description: Add Kafka messaging (inbound-kafka, outbound-kafka and the order slice) to a Quarkus project made by the tta Scaffolder, by applying the patch from `./ttaw diff --add kafka` to the user's code with judgment. Use when the user asks for Kafka, a Kafka consumer or producer, a dead-letter topic, poison-pill handling, or a Kafka conformance check in a tta project.
+---
+
+# Kafka messaging
+
+Adds tta's Kafka Technique to a project that tta generated, keeping every change the user has made since. tta's templates are the only source of the code; this skill fetches them as a patch for exactly this project, applies it, and does the part a patch can't: merging into files the user changed, and reporting what that changed.
+
+Arguments: `$ARGUMENTS`
+
+## The technique
+
+- **`outbound-kafka`** publishes: `OrderHandler.submit(Order)` in `core` calls the port `OrderSPI`; `OrderPublishService` implements it with a SmallRye `Emitter` on channel `orders-out`, topic `orders`, as JSON (`ObjectMapperSerializer`). Its message record is its own (modules don't see each other), with the same JSON shape as the inbound one.
+- **`inbound-kafka`** consumes: `OrderMessageReceiver` (`@Incoming("orders-in")`, `@Blocking`, `@Retry`) deserializes with `OrderMessageDeserializer` into `OrderMessage`, maps it to an `Order` and calls `OrderHandler.receive`, which stores it and fires the CDI event `OrderReceived`.
+- **Unprocessable messages** go to the dead-letter topic `orders-dlq` (`fail-on-deserialization-failure=false`, `failure-strategy=dead-letter-queue`, a DLQ value serializer); a bad message never stops the channel. With the validation Technique, invalid messages are logged and skipped: see [references/unprocessable-messages.md](references/unprocessable-messages.md).
+- **The broker** comes from Dev Services in dev and test (needs Docker): `kafka.bootstrap.servers` stays unset, Dev Services creates the topic up front, and dev and test read from the earliest offset. In production the user sets `kafka.bootstrap.servers`.
+- **Emitter in production code, a plain `KafkaProducer` in tests that play a foreign system** (they can send tombstones and broken payloads the app's own serializers never would). `OrderRoundTripTest` goes through the app; `OrderMessageReceiverTest` plays the foreign producer.
+- **With htmx-hono:** an "Orders" section. `OrderActionReceiver` (POST `/orders`) answers 204 + `HX-Trigger: OrderSubmitted`; once the order came back from Kafka, `OrderEventReceiver` pushes `OrderReceived` over server-sent events (`UiEventsSSE`, `/ui-events`), and `js/ui-events.js` turns it into a body event that re-fetches the list.
+
+The generated `docs/kafka-messaging.md` explains all of this in the project itself, including how to add another message. Read it after the patch is applied and follow it for new messages.
+
+## Inputs
+
+| Input | Default |
+|---|---|
+| project directory | the current directory |
+
+**Never commit.** The changes are left for the user to review.
+
+## Steps
+
+1. **Check the precondition.** The project root must have `./ttaw` and `.tta-scaffolder.properties`. If either is missing, stop: the project was not made by the tta Scaffolder (0.6.0 or later). Tell the user to generate a project with tta and move their code into it; other projects are not supported. Nothing is changed. Windows is not supported (`ttaw` is a POSIX shell script).
+
+   Then read `.tta-scaffolder.properties`. With `kafka=true`, Kafka is there already: run the conformance check ([references/conformance-check.md](references/conformance-check.md)), or, for a new message, follow `docs/kafka-messaging.md` ("Adding another message"). Otherwise go on.
+2. **Get the reference patch.** Ask the user to commit or stash first if the working tree is not clean, so the result can be reviewed as one diff. Then:
+   ```sh
+   tmp=$(mktemp -d)
+   ./ttaw diff --add kafka --target "$tmp/render" > "$tmp/kafka.patch"
+   ```
+   Exit 2 is a usage error (for example, Kafka is already present): show the message and stop. Exit 1: show the error and stop. A missing JBang means the user has to install it (<https://www.jbang.dev>). Done when the patch is written. Read it whole before applying it: it is the reference for this project's Choices and tta version, and it includes the change to `.tta-scaffolder.properties`.
+3. **Apply it with judgment.**
+   - Run `git apply --3way "$tmp/kafka.patch"`. Files the user never changed apply cleanly. Where the user changed a file, `--3way` merges when the generated version is in git history; otherwise the hunk is a conflict or rejected. Resolve each one by hand so the result has both the user's edits and the Technique's.
+   - Watch the shared files, which most users edit: the parent `pom.xml` (modules), `app-server/pom.xml` (dependencies; keep the user's, such as a health extension), `app-server/src/main/resources/application.properties` (merge the Kafka block into the user's config; keep their keys), `README.md` (the Architecture link; keep the user's sections), `.gitignore`.
+   - **The user's own `order` feature:** if `feature.order`, an `Order` type or a topic or channel named `orders` already exists, stop before applying and ask the user how to rename tta's slice. Never merge two features into one package.
+   - **A renamed or deleted slice** the patch touches (with htmx-hono, the patch adds the Orders section to the page that `reservation` provides): apply the change to the renamed file; for a deleted one, ask the user where the section goes, or leave it out and say so.
+   - **Hand-edited enums and route tables** (`UiRouteName`, `UiEventName`, `routes.ts`, `api.ts`, `index.html` with htmx-hono): add the order entries next to the user's.
+   - **With Playwright:** `server.ts` switches its default to `dev`, because the packaged jar can't start without a broker. Keep any other change the user made there.
+   - Copy generated or vendored files from `$tmp/render` instead of patching them.
+   - Apply the `.tta-scaffolder.properties` hunk (`kafka=true`), so the recorded Choices stay right.
+
+   Done when `git apply` left nothing unresolved (no conflict markers, no `*.rej` files).
+4. **Verify.** Run `./mvnw verify`; the Kafka tests need Docker. Then run the conformance check, steps 2 and 3 ([references/conformance-check.md](references/conformance-check.md)). Done when the build is green and the check reports no major finding.
+5. **Report:**
+   - what was added: the modules, the `order` slice, the config, the tests, `docs/kafka-messaging.md` and the README link;
+   - what was adapted: every file where the patch did not apply as is, and how it was merged;
+   - behaviour changes: anything the user's code now does differently (a changed start page, new config keys that override theirs, the Playwright default switching to `dev`);
+   - that tests and `quarkus:dev` now need Docker, and production needs `kafka.bootstrap.servers`.
+
+   Mention that the `order` slice is the pattern for real messages and can be deleted with its tests once one exists; `docs/kafka-messaging.md` stays.

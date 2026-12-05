@@ -1,0 +1,86 @@
+---
+name: validation
+description: Add "parse, don't validate" input validation to a Quarkus project made by the tta Scaffolder, by applying the patch from `./ttaw diff --add validation` to the user's code with judgment, so untrusted input becomes a domain value only through parse() and invalid input is a 400 (HTTP) or a logged skip (Kafka). Use when the user asks for input validation, "parse, don't validate", replacing @Valid, converting further endpoints, or a validation conformance check in a tta project.
+---
+
+# Validation: parse, don't validate
+
+Adds tta's validation Technique to a project that tta generated, keeping every change the user has made since, and keeps the technique there. tta's templates are the only source of the code; this skill fetches them as a patch for exactly this project, applies it, and does the part a patch can't: carrying the user's own rules into the domain value, fixing what clashes with them, and reporting what that changed.
+
+Arguments: `$ARGUMENTS`
+
+## The technique
+
+Untrusted input from an inbound adapter becomes a domain value only through `parse(...)`, which returns either the value or the constraint violations. An ArchUnit rule in `app-server` turns a direct constructor call in an inbound module into a red `./mvnw verify`. tta's `reservation` slice is the reference shape (`Reservation`, `ParsedReservation`, `ReservationTest` in `core`); with Kafka, `order` too.
+
+- A **domain value** in `core` is a record whose components carry Bean Validation constraints (`Reservation(@NotBlank String name, @Positive int persons)`). It implements a sealed `Parsed<Value>` whose only other case is `Parsed<Value>.Invalid(violations)`. There is no `Valid` wrapper: the value itself is the success case.
+- `parse(...)` validates the arguments against the canonical constructor's constraints and returns the value or `Invalid`. The compact constructor runs the same check and throws `IllegalArgumentException`: for **trusted data only** (tests, data the application produced itself, in-process events). Both go through `cross.validation.ConstructorValidation` on a constructor cached in a static field.
+- Callers `switch` exhaustively over the result, without `default`. A new case is a compile error, not a forgotten branch.
+- **Text input** (a form field, a JSON string) gets a private, never-invoked constructor with the text parameters and their own constraints (`@Pattern(…, message = "must be a number")`) and a `parse(String, String)` that validates against it first. A non-number becomes a violation with a field name, not a 400 from Jackson. Limitation: when the text check fails, only the text violations are reported.
+- **The rules live on the record, once.** Every boundary that parses into it (the JSON API, the htmx form, a Kafka consumer) enforces the same rules. A rule added as an annotation on a component applies everywhere at once.
+
+**Why not …**
+
+- **`@Valid` on the Receiver parameter:** it validates a DTO, not the domain value. The Handler can still be called with an unchecked value, and the violation is an exception mapped elsewhere, not a branch the adapter has to handle.
+- **Deserializing straight into the domain type:** it couples the wire format to the domain and turns every bad field into a deserialization error without a field name. The DTO stays the wire format.
+- **Relying on the validator that comes in transitively** (e.g. through `quarkus-rest`): `core` must not depend on an adapter's choices. `core` declares `quarkus-hibernate-validator` itself.
+
+**The rule.** `app-server`'s `devsupport/ValidationArchitectureTest` holds `inbound_adapters_construct_domain_values_only_via_parse`: no class in an `inbound-*` module may call a constructor of a type that implements a `Parsed*` interface. It is separate from triptych's `ArchitectureTest`, and the project owns it.
+
+**Logging**, plain log calls:
+
+| Line | Level | Where |
+|---|---|---|
+| `<OP>_RECEIVED <input>` | INFO | the Receiver, before `parse()` |
+| `<OP>_INVALID <violations>` | WARN | the Receiver's invalid branch (Kafka: add topic/partition/offset) |
+| `<OP>_PROCESSING <value>` | INFO | the Handler |
+
+## Boundaries
+
+Only the invalid branch differs between kinds of boundary:
+
+| Boundary | Invalid input | Reference |
+|---|---|---|
+| HTTP JSON API (`inbound-http-jsonapi`) | 400 with `[{"field": …, "message": …}]` | [boundaries/http-jsonapi.md](references/boundaries/http-jsonapi.md) |
+| HTML/htmx (`inbound-http-json-vm`) | 400 with `{route, vm: {…, errors: {field: message}}}`, re-rendered into the same target | [boundaries/http-json-vm.md](references/boundaries/http-json-vm.md) |
+| Kafka (`inbound-kafka`) | WARN and skip by default; unprocessable → dead-letter topic | the kafka skill's [unprocessable-messages.md](../kafka/references/unprocessable-messages.md) |
+| In-process events | none: trusted data, throwing constructor | [boundaries/in-process-events.md](references/boundaries/in-process-events.md) |
+| anything else | | [boundaries/new-boundary.md](references/boundaries/new-boundary.md) |
+
+400 (not 422) is the status for invalid input on every HTTP boundary. Every boundary maps the violations through one shared class, never through code in the Receiver: core's `cross.validation.FieldViolation.of(violations)` (field = the last node of the property path, sorted by field, then message), and on top of it `cross.jsonapi.ViolationJson.of` and `cross.htmlrender.infra.FormErrors.of`. The JSON API's 400 is built by the shared `cross.jsonapi.BadRequest.of(LOG, "<OP>_INVALID", violations)`, which also logs the invalid event.
+
+## Inputs
+
+| Input | Default |
+|---|---|
+| project directory | the current directory |
+
+**Never commit.** The changes are left for the user to review.
+
+## Steps
+
+1. **Check the precondition.** The project root must have `./ttaw` and `.tta-scaffolder.properties`. If either is missing, stop: the project was not made by the tta Scaffolder (0.6.0 or later). Tell the user to generate a project with tta and move their code into it; other projects are not supported. Nothing is changed. Windows is not supported (`ttaw` is a POSIX shell script).
+
+   Then read `.tta-scaffolder.properties`. With `validation=true`, the technique is there already: run the conformance check ([references/conformance-check.md](references/conformance-check.md)), or, to convert more of the user's endpoints, follow [references/existing-project.md](references/existing-project.md). Otherwise go on.
+2. **Get the reference patch.** Ask the user to commit or stash first if the working tree is not clean, so the result can be reviewed as one diff. Then:
+   ```sh
+   tmp=$(mktemp -d)
+   ./ttaw diff --add validation --target "$tmp/render" > "$tmp/validation.patch"
+   ```
+   Exit 2 is a usage error (for example, validation is already present): show the message and stop. Exit 1: show the error and stop. A missing JBang means the user has to install it (<https://www.jbang.dev>). Done when the patch is written. Read it whole before applying it.
+3. **Apply it with judgment.** Before applying, read every file the patch replaces and compare it with its first version in git history (`git log --follow --diff-filter=A -- <file>`), so you know what the user changed there.
+   - **User rules move into the domain value.** A check the user added to a demo `validate()` (for example `persons` at most 20 in `ReservationReceiver.validate()`) is a business rule. The patch deletes `validate()`; carry the rule into the record as a constraint on its component (`@Max(20) int persons`, with the message the user's check gave if it had its own), so `parse()` enforces it. A rule that no standard constraint expresses becomes a custom constraint or an `@AssertTrue` method on the record; ask the user if it is unclear. Never drop a rule silently.
+   - **Behaviour that changes with it.** A rule on the record applies at every boundary that parses into it. If the user's rule was in one Receiver only (the JSON API), the htmx form and any Kafka consumer now enforce it too. That is the point of the technique, but it is a behaviour change: report it in step 5.
+   - **Test data that clashes with a user rule.** tta's tests use values that are valid by tta's rules (`ReservationTest`, `ReservationUiTest`, the Playwright specs; for example 42 persons). Where a moved rule makes such a value invalid, change the test data to a value valid under the user's rule (and keep a test that the rule itself rejects the value). Do not weaken the rule to make a test pass.
+   - **Renamed or deleted files.** Apply a hunk to the file the user renamed. For a slice the user deleted (`reservation`, `order`), leave its hunks out and say so. Files the user changed: `git apply --3way "$tmp/validation.patch"` merges where it can; resolve the rest by hand so the result has both the user's edits and the Technique's.
+   - **The user's own slices** (a `customer` slice) are not touched by the patch. Do not convert them now; offer it at the end ([references/existing-project.md](references/existing-project.md)).
+   - Watch the shared files the user may have edited: `core/pom.xml` (`quarkus-hibernate-validator`), `README.md` (the validation.md link in `## Architecture`; keep the user's sections), `app-server/src/test/resources/archunit.properties`.
+   - Copy generated files from `$tmp/render` where patching them is pointless. Apply the `.tta-scaffolder.properties` hunk (`validation=true`), so the recorded Choices stay right.
+
+   Done when no conflict markers or `*.rej` files are left and every user rule found has a home on a domain value.
+4. **Verify.** Run `./mvnw verify` (with Kafka, the tests need Docker). Then run the conformance check, steps 2 and 3 ([references/conformance-check.md](references/conformance-check.md)). Done when the build is green and the check reports no major finding. A red test after moving a user rule is either clashing test data (fix the data) or a rule moved wrongly (fix the rule): decide which, and say so.
+5. **Report:**
+   - what was added: `Parsed*` types and `parse()` on the generated domain values, `ConstructorValidation`, `FieldViolation`, the boundary mappers, `ValidationArchitectureTest`, the tests and the README link;
+   - what was adapted: each user rule and the constraint it became; each test value changed because of it; every file where the patch did not apply as is;
+   - behaviour changes: every boundary that now enforces a rule it did not before (for example "the htmx form now rejects more than 20 persons too"), any response body that changed for clients;
+   - the user's own endpoints that still take input without `parse()`, and the offer to convert them one by one.
