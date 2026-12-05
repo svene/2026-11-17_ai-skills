@@ -16,6 +16,8 @@ bin/run <skill> verify <project-dir> [<case>]  # judge a human's run exactly lik
 
 Options: `--model <alias>` overrides the model, `--keep` keeps the run dir even on a pass.
 
+Runs are serialised per machine (a lock in `$TMPDIR`, where `flock` exists): every Quarkus test binds the fixed test port 8081, and two runs at once fail with `QuarkusBindException`, 1 error and the other Quarkus tests skipped. A second `bin/run` waits for the first. That includes an agent's own `./mvnw verify` inside an apply run, so don't start a separate run alongside one either.
+
 Each case prints one line, `PASS|FAIL|SKIP <skill> <kind>/<case> total_cost_usd=… num_turns=… denials=…`, and the exit code is non-zero if any case failed. Every run happens in a fresh `mktemp -d` outside the repo. It is deleted on a pass and kept on a failure or with `--keep`, and holds `log.txt`, the `claude` transcript (`claude.jsonl`) and the final reply (`result.txt`).
 
 ## Two kinds of test

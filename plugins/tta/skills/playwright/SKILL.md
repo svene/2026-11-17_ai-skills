@@ -51,7 +51,7 @@ Arguments: `$ARGUMENTS`
    mkdir -p target/tta
    ./ttaw diff --add playwright --target target/tta/render > target/tta/playwright.patch
    ```
-   `target/tta/` is scratch inside the project: `target/` is git-ignored, and nothing is written outside the project. It starts empty because tta refuses a non-empty directory. Delete it after the report.
+   `target/tta/` is scratch inside the project: `target/` is git-ignored, and nothing is written outside the project. It starts empty because tta refuses a non-empty directory. Keep it until step 5's report is written (step 4 compares against the renders in it), then delete it.
    Exit 2 is a usage error (for example, playwright is already present): show the message and stop. Exit 1: show the error and stop. A missing JBang means the user has to install it (<https://www.jbang.dev>). Done when the patch is written. Read it whole before applying it.
 3. **Apply it with judgment.** Before applying, render what tta generates for the current Choices (`./ttaw target/tta/ref --choices .tta-scaffolder.properties --non-interactive`; ignore its `.git`), and compare every file the patch changes with its copy there, so you know what the user changed.
    - `git apply --3way target/tta/playwright.patch` merges where it can; resolve the rest by hand so the result has both the user's edits and the Technique's. Copy `e2e-playwright/package-lock.json` from `target/tta/render` instead of patching it.
@@ -62,8 +62,9 @@ Arguments: `$ARGUMENTS`
    - Apply the `.tta-scaffolder.properties` hunk (`playwright=true`), so the recorded Choices stay right.
 
    Done when no conflict markers or `*.rej` files are left.
-4. **Verify.** Run `./mvnw verify`, then in `e2e-playwright/`: `npm ci`, `npm run install:browsers`, `npm test`. The first `npm test` builds the whole project before the browser starts; with Kafka it starts `quarkus:dev` and needs Docker. Then run the conformance check, steps 2 and 3 ([references/conformance-check.md](references/conformance-check.md)). Done when all exit 0 and the check reports no major finding. A red spec is either a page the user changed (adapt the spec) or a real bug the suite found (report it, don't hide it): decide which, and say so.
+4. **Verify.** Run `./mvnw verify`, then in `e2e-playwright/`: `npm ci`, `npm run install:browsers`, `npm test`. The first `npm test` builds the whole project before the browser starts; with Kafka it starts `quarkus:dev` and needs Docker. Then run the conformance check: read [references/conformance-check.md](references/conformance-check.md) now and do its steps 2 and 3, walking the checklist table row by row against the changed project (with the reference render where a row compares files). It is part of this step, not an extra: a green build or a patch that applied cleanly does not show that the result conforms, and the report lists every row. Done when all exit 0, every row of the check's checklist is marked finding or clean, and none is a major finding. A red spec is either a page the user changed (adapt the spec) or a real bug the suite found (report it, don't hide it): decide which, and say so.
 5. **Report:**
+   - the conformance check: one line per checklist row, `finding` (with the file and the fix) or `clean`;
    - what was added: `e2e-playwright/` and its files (the table above), the specs, the README link;
    - what was adapted: each spec changed for a renamed page or a user rule, each spec left out for a deleted slice, every file where the patch did not apply as is;
    - how to run it: `npm test`, `npm run test:headed`, and `E2E_SERVER=dev` or `E2E_SERVER=jar` for the other mode;

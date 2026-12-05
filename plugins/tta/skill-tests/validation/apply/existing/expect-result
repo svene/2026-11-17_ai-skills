@@ -1,3 +1,6 @@
 # The max-20 rule moved onto Reservation, so the htmx form enforces it too: a behaviour change to report.
 20
 form|htmx|ReservationActionReceiver
+# Step 4 ran the conformance check, and step 5 reports it row by row: a bullet with a verdict.
+conformance check
+(^\s*([-*]|\|).{0,200}\b(clean|finding)\b|every (checklist )?row (of the checklist )?(is|was) clean)

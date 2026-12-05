@@ -39,7 +39,7 @@ The generated `docs/kafka-messaging.md` explains all of this in the project itse
    mkdir -p target/tta
    ./ttaw diff --add kafka --target target/tta/render > target/tta/kafka.patch
    ```
-   `target/tta/` is scratch inside the project: `target/` is git-ignored, and nothing is written outside the project. It starts empty because tta refuses a non-empty directory. Delete it after the report.
+   `target/tta/` is scratch inside the project: `target/` is git-ignored, and nothing is written outside the project. It starts empty because tta refuses a non-empty directory. Keep it until step 5's report is written (step 4 compares against the renders in it), then delete it.
    Exit 2 is a usage error (for example, Kafka is already present): show the message and stop. Exit 1: show the error and stop. A missing JBang means the user has to install it (<https://www.jbang.dev>). Done when the patch is written. Read it whole before applying it: it is the reference for this project's Choices and tta version, and it includes the change to `.tta-scaffolder.properties`.
 3. **Apply it with judgment.**
    - Run `git apply --3way target/tta/kafka.patch`. Files the user never changed apply cleanly. Where the user changed a file, `--3way` merges when the generated version is in git history; otherwise the hunk is a conflict or rejected. To see what the user changed, compare with the reference render (`./ttaw target/tta/ref --choices .tta-scaffolder.properties --non-interactive`; ignore its `.git`). Resolve each one by hand so the result has both the user's edits and the Technique's.
@@ -52,8 +52,9 @@ The generated `docs/kafka-messaging.md` explains all of this in the project itse
    - Apply the `.tta-scaffolder.properties` hunk (`kafka=true`), so the recorded Choices stay right.
 
    Done when `git apply` left nothing unresolved (no conflict markers, no `*.rej` files).
-4. **Verify.** Run `./mvnw verify`; the Kafka tests need Docker. Then run the conformance check, steps 2 and 3 ([references/conformance-check.md](references/conformance-check.md)). Done when the build is green and the check reports no major finding.
+4. **Verify.** Run `./mvnw verify`; the Kafka tests need Docker. Then run the conformance check: read [references/conformance-check.md](references/conformance-check.md) now and do its steps 2 and 3, walking the checklist table row by row against the changed project (with the reference render where a row compares files). It is part of this step, not an extra: a green build or a patch that applied cleanly does not show that the result conforms, and the report lists every row. Done when the build is green, every row of the check's checklist is marked finding or clean, and none is a major finding.
 5. **Report:**
+   - the conformance check: one line per checklist row, `finding` (with the file and the fix) or `clean`;
    - what was added: the modules, the `order` slice, the config, the tests, `docs/kafka-messaging.md` and the README link;
    - what was adapted: every file where the patch did not apply as is, and how it was merged;
    - behaviour changes: anything the user's code now does differently (a changed start page, new config keys that override theirs, the Playwright default switching to `dev`);

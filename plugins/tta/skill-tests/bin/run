@@ -36,6 +36,12 @@ while [ $# -gt 0 ]; do
 done
 
 [ -f "$here/versions.env" ] && { set -a; . "$here/versions.env"; set +a; }
+# One run at a time per machine: every Quarkus test binds the fixed test port 8081, so a parallel run
+# fails with QuarkusBindException (1 error, the other @QuarkusTests skipped). A second bin/run waits here.
+if command -v flock >/dev/null; then
+  exec 9>"${TMPDIR:-/tmp}/tta-skill-tests.lock"
+  flock -n 9 || { echo "waiting for another bin/run to finish (shared Quarkus test port)" >&2; flock 9; }
+fi
 # Deterministic identity for commits the runner makes in throwaway projects.
 export GIT_AUTHOR_NAME=skilltest GIT_AUTHOR_EMAIL=skilltest@localhost
 export GIT_COMMITTER_NAME=skilltest GIT_COMMITTER_EMAIL=skilltest@localhost
