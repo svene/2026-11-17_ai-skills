@@ -80,27 +80,27 @@ Only the invalid branch differs between kinds of boundary:
    - Copy generated files from `target/tta/render` where patching them is pointless. Apply the `.tta-scaffolder.properties` hunk (`validation=true`), so the recorded Choices stay right.
 
    Done when no conflict markers or `*.rej` files are left and every user rule found has a home on a domain value.
-4. **Check conformance.** Go through the 15 rows of the checklist below against the changed project, one by one. Where a row compares files, compare with the reference render in `target/tta/ref` (render it with `./ttaw target/tta/ref --choices .tta-scaffolder.properties --non-interactive` if it is not there yet). Fix a finding in what this skill added or merged now; leave a finding in the user's own code for the report. The output of this step is the filled-in table: one line per row, `| <#> | <check, shortened> | clean |` (also for a row that does not apply), or `| <#> | <check, shortened> | finding (<severity>): <file:line>, fixed / left for the user |`. Done when the table has all 15 rows, each `clean` or `finding`, and no major finding is left in what this skill changed.
+4. **Check conformance.** Go through the 15 rows of the checklist below against the changed project, one by one. Check the rows by hand, except in a project from tta 0.7 or later (`scaffolder-version` in `.tta-scaffolder.properties`) that has `ValidationArchitectureTest` and `ValidationConventionsTest` (both) in `app-server/src/test/java/`, not `@Disabled`: there `./mvnw verify` checks the rows marked in the Build column. Give a `yes` row the verdict `build` (`| <#> | <check, shortened> | build |`); step 5's green build confirms it, and a test that fails there is a finding, fixed like any other. Check the by-hand part of a `part` row and give it `clean` or `finding`. Where a row compares files, compare with the reference render in `target/tta/ref` (render it with `./ttaw target/tta/ref --choices .tta-scaffolder.properties --non-interactive` if it is not there yet). Fix a finding in what this skill added or merged now; leave a finding in the user's own code for the report. The output of this step is the filled-in table: one line per row, `| <#> | <check, shortened> | clean |` (also for a row that does not apply), or `| <#> | <check, shortened> | finding (<severity>): <file:line>, fixed / left for the user |`. Done when the table has all 15 rows, each `clean`, `finding` or `build`, and no major finding is left in what this skill changed.
 
    The rule only sees direct constructor calls in inbound modules. For a reflection-based construction or a mapper library, search for it too.
 
-   | # | Check | Severity |
-   |---|---|---|
-   | 1 | `ValidationArchitectureTest` failures: an inbound class calls a domain value's constructor. One finding per call. | major |
-   | 2 | `@Disabled` on `ValidationArchitectureTest` | major |
-   | 3 | `@Valid`, or constraint annotations, on a Receiver parameter or a DTO in an `inbound-*` module | major |
-   | 4 | a Receiver that passes request fields to a Handler without `parse()`, or checks them inline | major |
-   | 5 | a business rule checked in a Receiver or Handler instead of as a constraint on the domain value | major |
-   | 6 | a `switch` over a `Parsed*` result with a `default` branch (it hides a new case) | minor |
-   | 7 | a domain value that implements `Parsed*` but has no `parse()`, or whose `parse()` throws | major |
-   | 8 | a domain value that validates in `parse()` with its own checks instead of `ConstructorValidation` | minor |
-   | 9 | a Receiver that maps violations itself instead of through `FieldViolation.of`, `ViolationJson.of` or `FormErrors.of` | minor |
-   | 10 | a JSON API Receiver that builds its own 400 instead of calling `BadRequest.of` | minor |
-   | 11 | a Receiver without `<OP>_RECEIVED`, or an invalid branch without `<OP>_INVALID` at WARN | minor |
-   | 12 | a Kafka consumer that breaks the kafka skill's [unprocessable-messages.md](../kafka/references/unprocessable-messages.md) rules | major |
-   | 13 | an HTTP invalid branch with a status other than 400 | minor |
-   | 14 | `core` without its own `quarkus-hibernate-validator` dependency | minor |
-   | 15 | the README's `## Architecture` section lacks the validation.md link | minor |
+   | # | Check | Severity | Build (tta ≥ 0.7) |
+   |---|---|---|---|
+   | 1 | `ValidationArchitectureTest` failures: an inbound class calls a domain value's constructor. One finding per call. | major | yes |
+   | 2 | `@Disabled` on `ValidationArchitectureTest` | major | yes |
+   | 3 | `@Valid`, or constraint annotations, on a Receiver parameter or a DTO in an `inbound-*` module | major | yes |
+   | 4 | a Receiver that passes request fields to a Handler without `parse()`, or checks them inline | major | — |
+   | 5 | a business rule checked in a Receiver or Handler instead of as a constraint on the domain value | major | — |
+   | 6 | a `switch` over a `Parsed*` result with a `default` branch (it hides a new case) | minor | — |
+   | 7 | a domain value that implements `Parsed*` but has no `parse()`, or whose `parse()` throws | major | part: a missing static `parse()`; by hand: a `parse()` that throws |
+   | 8 | a domain value that validates in `parse()` with its own checks instead of `ConstructorValidation` | minor | part: no `ConstructorValidation.validateParameters` call; by hand: own checks beside it |
+   | 9 | a Receiver that maps violations itself instead of through `FieldViolation.of`, `ViolationJson.of` or `FormErrors.of` | minor | yes |
+   | 10 | a JSON API Receiver that builds its own 400 instead of calling `BadRequest.of` | minor | part: `Response.Status.BAD_REQUEST` or `BadRequestException`; by hand: a literal `status(400)` |
+   | 11 | a Receiver without `<OP>_RECEIVED`, or an invalid branch without `<OP>_INVALID` at WARN | minor | — |
+   | 12 | a Kafka consumer that breaks the kafka skill's [unprocessable-messages.md](../kafka/references/unprocessable-messages.md) rules | major | — |
+   | 13 | an HTTP invalid branch with a status other than 400 | minor | — |
+   | 14 | `core` without its own `quarkus-hibernate-validator` dependency | minor | yes |
+   | 15 | the README's `## Architecture` section lacks the validation.md link | minor | yes |
 5. **Verify.** Run `./mvnw verify` (with Kafka, the tests need Docker). It also checks the fixes from step 4. Done when the build is green. A red test after moving a user rule is either clashing test data (fix the data) or a rule moved wrongly (fix the rule): decide which, and say so.
 6. **Report:**
    - the conformance check: the filled-in table from step 4, all 15 rows, as it is;

@@ -36,6 +36,7 @@ while [ $# -gt 0 ]; do
 done
 
 [ -f "$here/versions.env" ] && { set -a; . "$here/versions.env"; set +a; }
+PINNED_TTA_VERSION=${TTA_VERSION:-}
 # Playwright cases run one at a time per machine: their e2e suites use fixed ports (the jar on 8089, or in a kafka
 # project dev mode on 8080, reusing a server that is already running), so two at once would clash or test each
 # other's server. The lock is held for the whole case, because the agent runs `npm test` itself during an apply
@@ -182,7 +183,8 @@ verify_fails() {
 }
 
 # regexes_match <regex-file> <text-file>: every non-empty, non-# line must match (extended, case-insensitive).
-# A line `rows <N>` instead requires a table line `| <k> | … | clean …` or `| <k> | … | finding …` for every k from 1 to N:
+# A line `rows <N>` instead requires a table line `| <k> | … | clean …`, `| <k> | … | finding …` or `| <k> | … | build …`
+# for every k from 1 to N:
 # a conformance check that gives a verdict for every checklist row.
 regexes_match() {
   local re ok=0 k
@@ -190,7 +192,7 @@ regexes_match() {
     [ -z "$re" ] || [ "${re:0:1}" = "#" ] && continue
     if [[ $re =~ ^rows\ ([0-9]+)$ ]]; then
       for ((k = 1; k <= BASH_REMATCH[1]; k++)); do
-        grep -Eiq -- "^\s*[|]\s*$k\s*[|].*[|]\s*\**(clean|finding)\b" "$2" || { echo "no verdict for checklist row $k" >>"$log"; ok=1; }
+        grep -Eiq -- "^\s*[|]\s*$k\s*[|].*[|]\s*\**(clean|finding|build)\b" "$2" || { echo "no verdict for checklist row $k" >>"$log"; ok=1; }
       done
       continue
     fi
@@ -211,6 +213,7 @@ requirements_met() {
 
 load_config() {
   MODEL=$DEFAULT_MODEL MAX_BUDGET_USD=$DEFAULT_MAX_BUDGET_USD MAX_TURNS=$DEFAULT_MAX_TURNS REQUIRES=""
+  TTA_VERSION=$PINNED_TTA_VERSION
   [ -f "$1/config" ] && . "$1/config"
   [ -n "$model" ] && MODEL=$model
   return 0

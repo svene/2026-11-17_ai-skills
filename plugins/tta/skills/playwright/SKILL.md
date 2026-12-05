@@ -62,24 +62,24 @@ Arguments: `$ARGUMENTS`
    - Apply the `.tta-scaffolder.properties` hunk (`playwright=true`), so the recorded Choices stay right.
 
    Done when no conflict markers or `*.rej` files are left.
-4. **Check conformance.** Go through the 14 rows of the checklist below against the changed project, one by one. Where a row compares files, compare with the reference render in `target/tta/ref` (render it with `./ttaw target/tta/ref --choices .tta-scaffolder.properties --non-interactive` if it is not there yet). Fix a finding in what this skill added or merged now; leave a finding in the user's own code for the report. The output of this step is the filled-in table: one line per row, `| <#> | <check, shortened> | clean |` (also for a row that does not apply), or `| <#> | <check, shortened> | finding (<severity>): <file:line>, fixed / left for the user |`. Done when the table has all 14 rows, each `clean` or `finding`, and no major finding is left in what this skill changed.
+4. **Check conformance.** Go through the 14 rows of the checklist below against the changed project, one by one. Check the rows by hand, except in a project from tta 0.7 or later (`scaffolder-version` in `.tta-scaffolder.properties`) that has `PlaywrightConventionsTest` in `app-server/src/test/java/`, not `@Disabled`: there `./mvnw verify` checks the rows marked in the Build column. Give a `yes` row the verdict `build` (`| <#> | <check, shortened> | build |`); step 5's green build confirms it, and a test that fails there is a finding, fixed like any other. Check the by-hand part of a `part` row and give it `clean` or `finding`. Where a row compares files, compare with the reference render in `target/tta/ref` (render it with `./ttaw target/tta/ref --choices .tta-scaffolder.properties --non-interactive` if it is not there yet). Fix a finding in what this skill added or merged now; leave a finding in the user's own code for the report. The output of this step is the filled-in table: one line per row, `| <#> | <check, shortened> | clean |` (also for a row that does not apply), or `| <#> | <check, shortened> | finding (<severity>): <file:line>, fixed / left for the user |`. Done when the table has all 14 rows, each `clean`, `finding` or `build`, and no major finding is left in what this skill changed.
 
-   | # | Check | Severity |
-   |---|---|---|
-   | 1 | tta's `reservation` page (or with Kafka `order`) is present but its spec is missing: restore it from the reference render | major |
-   | 2 | `readyURL` in `server.ts` names a route that no longer exists | major |
-   | 3 | `retries` above 0 anywhere, CI included (`process.env.CI ? 2 : 0` is a finding: a retry hides a flaky test), or a `waitForTimeout` in a spec | major |
-   | 4 | `webServer` missing, or the jar mode reuses an existing server | major |
-   | 5 | ports or the readiness URL written outside `server.ts` | minor |
-   | 6 | `@playwright/test` not pinned to an exact version | minor |
-   | 7 | `actionTimeout`, `screenshot: "only-on-failure"` or `trace: "retain-on-failure"` missing | minor |
-   | 8 | a `-D` flag in `appFlags` without a comment saying why | minor |
-   | 9 | a spec locating by CSS or XPath where a role, label or text would do | minor |
-   | 10 | an htmx action whose `waitForResponse` starts after the action instead of in `Promise.all` with it, or an unanchored `/uiroute/` match | minor |
-   | 11 | a spec asserting on data another test or a rerun can change, without a unique run ID | minor |
-   | 12 | `node_modules/`, `test-results/`, `playwright-report/` not git-ignored, or committed | minor |
-   | 13 | the README's `## Architecture` section lacks the development.md#end-to-end-tests link, or points at another commit than the reference render's | minor |
-   | 14 | a page of the user's own without a spec | minor |
+   | # | Check | Severity | Build (tta ≥ 0.7) |
+   |---|---|---|---|
+   | 1 | tta's `reservation` page (or with Kafka `order`) is present but its spec is missing: restore it from the reference render | major | yes |
+   | 2 | `readyURL` in `server.ts` names a route that no longer exists | major | yes |
+   | 3 | `retries` above 0 anywhere, CI included (`process.env.CI ? 2 : 0` is a finding: a retry hides a flaky test), or a `waitForTimeout` in a spec | major | yes |
+   | 4 | `webServer` missing, or the jar mode reuses an existing server | major | yes |
+   | 5 | ports or the readiness URL written outside `server.ts` | minor | yes |
+   | 6 | `@playwright/test` not pinned to an exact version | minor | yes |
+   | 7 | `actionTimeout`, `screenshot: "only-on-failure"` or `trace: "retain-on-failure"` missing | minor | yes |
+   | 8 | a `-D` flag in `appFlags` without a comment saying why | minor | — |
+   | 9 | a spec locating by CSS or XPath where a role, label or text would do | minor | — |
+   | 10 | an htmx action whose `waitForResponse` starts after the action instead of in `Promise.all` with it, or an unanchored `/uiroute/` match | minor | yes |
+   | 11 | a spec asserting on data another test or a rerun can change, without a unique run ID | minor | — |
+   | 12 | `node_modules/`, `test-results/`, `playwright-report/` not git-ignored, or committed | minor | part: not git-ignored; by hand: committed |
+   | 13 | the README's `## Architecture` section lacks the development.md#end-to-end-tests link, or points at another commit than the reference render's | minor | part: the link; by hand: another commit than the reference render's |
+   | 14 | a page of the user's own without a spec | minor | yes |
 5. **Verify.** Run `./mvnw verify`, then in `e2e-playwright/`: `npm ci`, `npm run install:browsers`, `npm test`. The first `npm test` builds the whole project before the browser starts; with Kafka it starts `quarkus:dev` and needs Docker. It also checks the fixes from step 4. Done when all exit 0. A red spec is either a page the user changed (adapt the spec) or a real bug the suite found (report it, don't hide it): decide which, and say so.
 6. **Report:**
    - the conformance check: the filled-in table from step 4, all 14 rows, as it is;

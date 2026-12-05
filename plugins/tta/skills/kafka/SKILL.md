@@ -52,22 +52,22 @@ The generated `docs/kafka-messaging.md` explains all of this in the project itse
    - Apply the `.tta-scaffolder.properties` hunk (`kafka=true`), so the recorded Choices stay right.
 
    Done when `git apply` left nothing unresolved (no conflict markers, no `*.rej` files).
-4. **Check conformance.** Go through the 12 rows of the checklist below against the changed project, one by one. Where a row compares files, compare with the reference render in `target/tta/ref` (render it with `./ttaw target/tta/ref --choices .tta-scaffolder.properties --non-interactive` if it is not there yet). Fix a finding in what this skill added or merged now; leave a finding in the user's own code for the report. The output of this step is the filled-in table: one line per row, `| <#> | <check, shortened> | clean |` (also for a row that does not apply), or `| <#> | <check, shortened> | finding (<severity>): <file:line>, fixed / left for the user |`. Done when the table has all 12 rows, each `clean` or `finding`, and no major finding is left in what this skill changed.
+4. **Check conformance.** Go through the 12 rows of the checklist below against the changed project, one by one. Check the rows by hand, except in a project from tta 0.7 or later (`scaffolder-version` in `.tta-scaffolder.properties`) that has `KafkaConventionsTest` in `app-server/src/test/java/`, not `@Disabled`: there `./mvnw verify` checks the rows marked in the Build column. Give a `yes` row the verdict `build` (`| <#> | <check, shortened> | build |`); step 5's green build confirms it, and a test that fails there is a finding, fixed like any other. Check the by-hand part of a `part` row and give it `clean` or `finding`. Where a row compares files, compare with the reference render in `target/tta/ref` (render it with `./ttaw target/tta/ref --choices .tta-scaffolder.properties --non-interactive` if it is not there yet). Fix a finding in what this skill added or merged now; leave a finding in the user's own code for the report. The output of this step is the filled-in table: one line per row, `| <#> | <check, shortened> | clean |` (also for a row that does not apply), or `| <#> | <check, shortened> | finding (<severity>): <file:line>, fixed / left for the user |`. Done when the table has all 12 rows, each `clean`, `finding` or `build`, and no major finding is left in what this skill changed.
 
-   | # | Check | Severity |
-   |---|---|---|
-   | 1 | a consumer without a dead-letter topic, or without `fail-on-deserialization-failure=false` | major |
-   | 2 | a DLQ without `dead-letter-queue.value.serializer` | major |
-   | 3 | a consumer that retries invalid messages, or a `@Retry` that does not abort on `UnprocessableMessageException` | major |
-   | 4 | a `@Retry` consumer without `@Blocking` | minor |
-   | 5 | a Receiver that drops a null payload silently instead of logging it and dead-lettering it | minor |
-   | 6 | `kafka.bootstrap.servers` set for dev or test (it hides Dev Services) | minor |
-   | 7 | a consumer without `auto.offset.reset=earliest` in `%dev` and `%test` | minor |
-   | 8 | a `KafkaProducer` in production code, or an `Emitter` used outside an `outbound-kafka` `*Service` | minor |
-   | 9 | a Receiver or Service without a `@QuarkusTest` in `app-server`, or a consumer test that sends through the app's own Emitter where it plays a foreign producer | minor |
-   | 10 | a message type shared between `inbound-kafka` and `outbound-kafka`, or a Kafka type in `core` | major |
-   | 11 | with validation: the rules in [unprocessable-messages.md](references/unprocessable-messages.md) (invalid → `<OP>_INVALID` at WARN and skip, unprocessable → DLQ) | major |
-   | 12 | `docs/kafka-messaging.md` or its README link removed | minor |
+   | # | Check | Severity | Build (tta ≥ 0.7) |
+   |---|---|---|---|
+   | 1 | a consumer without a dead-letter topic, or without `fail-on-deserialization-failure=false` | major | yes |
+   | 2 | a DLQ without `dead-letter-queue.value.serializer` | major | yes |
+   | 3 | a consumer that retries invalid messages, or a `@Retry` that does not abort on `UnprocessableMessageException` | major | part, with validation only: a `@Retry` that does not abort on `UnprocessableMessageException`; by hand: the rest |
+   | 4 | a `@Retry` consumer without `@Blocking` | minor | yes |
+   | 5 | a Receiver that drops a null payload silently instead of logging it and dead-lettering it | minor | — |
+   | 6 | `kafka.bootstrap.servers` set for dev or test (it hides Dev Services) | minor | yes |
+   | 7 | a consumer without `auto.offset.reset=earliest` in `%dev` and `%test` | minor | yes |
+   | 8 | a `KafkaProducer` in production code, or an `Emitter` used outside an `outbound-kafka` `*Service` | minor | yes |
+   | 9 | a Receiver or Service without a `@QuarkusTest` in `app-server`, or a consumer test that sends through the app's own Emitter where it plays a foreign producer | minor | — |
+   | 10 | a message type shared between `inbound-kafka` and `outbound-kafka`, or a Kafka type in `core` | major | yes |
+   | 11 | with validation: the rules in [unprocessable-messages.md](references/unprocessable-messages.md) (invalid → `<OP>_INVALID` at WARN and skip, unprocessable → DLQ) | major | — |
+   | 12 | `docs/kafka-messaging.md` or its README link removed | minor | yes |
 5. **Verify.** Run `./mvnw verify`; the Kafka tests need Docker. It also checks the fixes from step 4. Done when the build is green.
 6. **Report:**
    - the conformance check: the filled-in table from step 4, all 12 rows, as it is;
