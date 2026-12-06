@@ -17,7 +17,7 @@ Run `./mvnw verify`, then walk the checklist. Every row is either a finding or c
 | `ArchitectureTest` failures, one finding per violation | major |
 | `QuarkusConventionsTest` failures, one finding per module | major |
 | `@Disabled` on an architecture test, or `archRule.failOnEmptyShould` not `true` | major |
-| a Handler injecting or calling another Handler | major |
+| a Handler injecting or calling a Handler in a `feature` slice (a Handler in a `cross` slice is allowed) | major |
 | a module that does not fit `core` / `inbound-<tech>` / `outbound-<tech>` / `app-server`, or one technology spread over two modules | major |
 | `app-server` with main sources | major |
 | a module (`core`, `inbound-*`, `outbound-*`) without `META-INF/beans.xml` | major |

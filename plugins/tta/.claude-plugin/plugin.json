@@ -1,6 +1,6 @@
 {
   "name": "tta",
-  "description": "Skills that add tta Techniques (triptych feature slices, Kafka, htmx + Hono, validation, Playwright) to a Quarkus project made by the tta Scaffolder, keeping the user's own changes.",
+  "description": "Skills that add tta Technologies and Techniques (triptych feature slices, Kafka, htmx + Hono, validation, Playwright) to a Quarkus project made by the tta Scaffolder, keeping the user's own changes.",
   "author": {
     "name": "Sven Ehrke"
   },

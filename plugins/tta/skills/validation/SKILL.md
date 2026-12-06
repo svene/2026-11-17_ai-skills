@@ -11,6 +11,8 @@ Arguments: `$ARGUMENTS`
 
 ## The technique
 
+The technique is defined in the tta repo, [docs/techniques/validation/README.md](https://github.com/svene/2026-12-06_tta/blob/main/docs/techniques/validation/README.md), with the rules and why. This section is how tta generates it in a Quarkus project.
+
 Untrusted input from an inbound adapter becomes a domain value only through `parse(...)`, which returns either the value or the constraint violations. An ArchUnit rule in `app-server` turns a direct constructor call in an inbound module into a red `./mvnw verify`. tta's `reservation` slice is the reference shape (`Reservation`, `ParsedReservation`, `ReservationTest` in `core`); with Kafka, `order` too.
 
 - A **domain value** in `core` is a record whose components carry Bean Validation constraints (`Reservation(@NotBlank String name, @Positive int persons)`). It implements a sealed `Parsed<Value>` whose only other case is `Parsed<Value>.Invalid(violations)`. There is no `Valid` wrapper: the value itself is the success case.
@@ -76,7 +78,7 @@ Only the invalid branch differs between kinds of boundary:
    - **Test data that clashes with a user rule.** tta's tests use values that are valid by tta's rules (`ReservationTest`, `ReservationUiTest`, the Playwright specs; for example 42 persons). Where a moved rule makes such a value invalid, change the test data to a value valid under the user's rule (and keep a test that the rule itself rejects the value). Do not weaken the rule to make a test pass.
    - **Renamed or deleted files.** Apply a hunk to the file the user renamed. For a slice the user deleted (`reservation`, `order`), leave its hunks out and say so. Files the user changed: `git apply --3way target/tta/validation.patch` merges where it can; resolve the rest by hand so the result has both the user's edits and the Technique's.
    - **The user's own slices** (a `customer` slice) are not touched by the patch. Do not convert them now; offer it at the end ([references/existing-project.md](references/existing-project.md)).
-   - Watch the shared files the user may have edited: `core/pom.xml` (`quarkus-hibernate-validator`), `README.md` (the validation.md link in `## Architecture`; keep the user's sections), `app-server/src/test/resources/archunit.properties`.
+   - Watch the shared files the user may have edited: `core/pom.xml` (`quarkus-hibernate-validator`), `README.md` (the link to tta's `docs/techniques/validation/README.md` in `## Architecture`; keep the user's sections), `app-server/src/test/resources/archunit.properties`.
    - Copy generated files from `target/tta/render` where patching them is pointless. Apply the `.tta-scaffolder.properties` hunk (`validation=true`), so the recorded Choices stay right.
 
    Done when no conflict markers or `*.rej` files are left and every user rule found has a home on a domain value.
@@ -100,7 +102,7 @@ Only the invalid branch differs between kinds of boundary:
    | 12 | a Kafka consumer that breaks the kafka skill's [unprocessable-messages.md](../kafka/references/unprocessable-messages.md) rules | major | — |
    | 13 | an HTTP invalid branch with a status other than 400 | minor | — |
    | 14 | `core` without its own `quarkus-hibernate-validator` dependency | minor | yes |
-   | 15 | the README's `## Architecture` section lacks the validation.md link | minor | yes |
+   | 15 | the README's `## Architecture` section lacks the link to tta's `docs/techniques/validation/README.md` | minor | yes |
 5. **Verify.** Run `./mvnw verify` (with Kafka, the tests need Docker). It also checks the fixes from step 4. Done when the build is green. A red test after moving a user rule is either clashing test data (fix the data) or a rule moved wrongly (fix the rule): decide which, and say so.
 6. **Report:**
    - the conformance check: the filled-in table from step 4, all 15 rows, as it is;

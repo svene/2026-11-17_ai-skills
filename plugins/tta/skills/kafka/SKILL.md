@@ -5,11 +5,13 @@ description: Add Kafka messaging (inbound-kafka, outbound-kafka and the order sl
 
 # Kafka messaging
 
-Adds tta's Kafka Technique to a project that tta generated, keeping every change the user has made since. tta's templates are the only source of the code; this skill fetches them as a patch for exactly this project, applies it, and does the part a patch can't: merging into files the user changed, and reporting what that changed.
+Adds tta's Kafka Technology to a project that tta generated, keeping every change the user has made since. tta's templates are the only source of the code; this skill fetches them as a patch for exactly this project, applies it, and does the part a patch can't: merging into files the user changed, and reporting what that changed.
 
 Arguments: `$ARGUMENTS`
 
 ## The technique
+
+The rules and the background (invalid and unprocessable messages, the dead-letter topic, transient failures) are defined in the tta repo: [docs/technologies/kafka/README.md](https://github.com/svene/2026-12-06_tta/blob/main/docs/technologies/kafka/README.md). This section is what tta generates for them.
 
 - **`outbound-kafka`** publishes: `OrderHandler.submit(Order)` in `core` calls the port `OrderSPI`; `OrderPublishService` implements it with a SmallRye `Emitter` on channel `orders-out`, topic `orders`, as JSON (`ObjectMapperSerializer`). Its message record is its own (modules don't see each other), with the same JSON shape as the inbound one.
 - **`inbound-kafka`** consumes: `OrderMessageReceiver` (`@Incoming("orders-in")`, `@Blocking`, `@Retry`) deserializes with `OrderMessageDeserializer` into `OrderMessage`, maps it to an `Order` and calls `OrderHandler.receive`, which stores it and fires the CDI event `OrderReceived`.

@@ -2,7 +2,7 @@
 
 My own Claude Code skills for projects made by the **tta Scaffolder**. The repo holds one Claude Code plugin, `tta` (in `plugins/tta/`), published through a one-entry marketplace, `svenemarket`. Terms are defined in [GLOSSARY.md](GLOSSARY.md).
 
-tta generates a Quarkus multi-module project with the chosen Techniques and records those Choices in `.tta-scaffolder.properties`. The skills take over from there: they add a Technique to a project the user has already changed, and keep the Techniques in the project as it grows.
+tta generates a Quarkus multi-module project in the Triptych architecture (TTA) with the chosen Technologies (such as Kafka) and Techniques (such as validation), and records those Choices in `.tta-scaffolder.properties`. The skills take over from there: they add a Technology or Technique to a project the user has already changed, and keep it in the project as it grows. The [tta repo](https://github.com/svene/2026-12-06_tta/blob/main/README.md) defines TTA, its Technologies and its Techniques, with the rules and the background; the skills keep how to apply and how to check them.
 
 ## Using the skills
 
@@ -16,10 +16,10 @@ Invoke a skill as `/tta:<skill>`, or simply ask for what you want ("add Kafka", 
 | `validation` | "parse, don't validate" on the domain values, an ArchUnit rule | conformance check; converts your own endpoints in stages |
 | `playwright` | `e2e-playwright/` with a spec per generated page (needs htmx-hono) | conformance check; a spec for a page or flow |
 
-Adding a Technique runs the same six steps in every skill:
+Adding a Technology or Technique runs the same six steps in every skill:
 
 1. **Precondition:** the project root has `./ttaw` and `.tta-scaffolder.properties` (tta 0.6.0 or later). Other projects are not supported: generate one with tta and move your code into it.
-2. **Reference patch:** `./ttaw diff --add <technique> --target target/tta/render` renders what tta would have generated with the Technique for exactly this project's Choices, as a git diff. `target/tta/` is git-ignored scratch inside the project; the skills write nothing outside it.
+2. **Reference patch:** `./ttaw diff --add <technique> --target target/tta/render` renders what tta would have generated with it for exactly this project's Choices, as a git diff. `target/tta/` is git-ignored scratch inside the project; the skills write nothing outside it.
 3. **Apply with judgment:** the skill applies the patch to your code, and does what a patch can't: it follows files you renamed or deleted, moves your own rules where the Technique wants them (with validation, a check in a Receiver becomes a constraint on the domain value), fixes generated test data that clashes with your rules, and keeps your sections in shared files like the README.
 4. **Check conformance:** the skill marks each row of its conformance checklist as finding or clean, compared with the reference render. It fixes findings in what it changed itself and reports findings in your own code. In a project from tta 0.7 or later, `./mvnw verify` checks many rows itself (the `*ConventionsTest` classes), and the skill marks those rows `build`.
 5. **Verify:** `./mvnw verify`, which also checks the fixes from step 4.
@@ -27,7 +27,7 @@ Adding a Technique runs the same six steps in every skill:
 
 No skill commits; the changes are left for you to review as one diff.
 
-A **conformance check** means running the skill on a project that already uses its Technique. It reports where the project deviates from the Technique. The reference is what tta generates for the project's current Choices: `./ttaw target/tta/check --choices .tta-scaffolder.properties --non-interactive`.
+A **conformance check** means running the skill on a project that already uses its Technology or Technique. It reports where the project deviates from it. The reference is what tta generates for the project's current Choices: `./ttaw target/tta/check --choices .tta-scaffolder.properties --non-interactive`.
 
 Prerequisites:
 - Java 25 (or 21), and JBang for `./ttaw`.
@@ -35,7 +35,7 @@ Prerequisites:
 - Docker, when the project uses Kafka, because the tests use a Dev Services broker.
 - A system Node with `npm`, for Playwright only. htmx-hono's build downloads its own Node through Maven.
 
-Each skill's `SKILL.md` describes the Technique in detail.
+Each skill's `SKILL.md` describes how to apply and check its Technology or Technique, and links to its definition in the [tta repo](https://github.com/svene/2026-12-06_tta/blob/main/docs).
 
 ## Layout
 

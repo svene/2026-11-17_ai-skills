@@ -5,7 +5,7 @@ description: Work inside the Triptych architecture (hexagonal; feature/cross sli
 
 # Triptych architecture
 
-The **Triptych architecture** is the author's variant of hexagonal architecture. The tta Scaffolder sets it up in every project it generates, with ArchUnit rules in `app-server` that turn a violation into a red `./mvnw verify`. This skill does two jobs on such a project:
+The **Triptych architecture** (TTA) is the author's variant of hexagonal architecture. It is defined in the tta repo, [docs/architecture/README.md](https://github.com/svene/2026-12-06_tta/blob/main/docs/architecture/README.md), with the rules and their reasons; this skill keeps how to apply and how to check it in a Quarkus + Maven project ([quarkus-maven.md](https://github.com/svene/2026-12-06_tta/blob/main/docs/architecture/quarkus-maven.md)). The tta Scaffolder sets it up in every project it generates, with ArchUnit rules in `app-server` that turn a violation into a red `./mvnw verify`. This skill does two jobs on such a project:
 
 - **add a feature slice**: see [Feature slices](#feature-slices);
 - **the conformance check**: follow [references/conformance-check.md](references/conformance-check.md).
@@ -41,7 +41,7 @@ The same package therefore spans several modules. Quarkus logs a *split package*
 | inbound adapter | `*Receiver` | `inbound-*` |
 | outbound adapter | `*Service`, implements an `*SPI` | `outbound-*` |
 
-A Receiver calls a Handler. A Handler calls SPIs and `cross` code, never another Handler. Inbound code never touches an SPI. There are no `*API` interfaces: the Handler is the inbound port.
+A Receiver calls a Handler. A Handler calls SPIs and `cross` code, including a Handler in a `cross` slice, never a Handler in a `feature` slice. Inbound code never touches an SPI. There are no `*API` interfaces: the Handler is the inbound port.
 
 Coming from the single-module variant, rename Primary Adapter → `*Receiver`, `*Port` → drop it and use the Handler, Secondary Port → `*SPI`. `*Handler` and `*Service` keep their names.
 
