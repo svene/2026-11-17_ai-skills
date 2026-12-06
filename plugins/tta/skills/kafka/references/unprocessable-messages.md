@@ -1,6 +1,6 @@
 # Invalid and unprocessable messages
 
-Nobody waits for a Kafka consumer's answer, so there is nobody to reject a message to. This reference is the rule for every consumer, whether tta generated it or the user wrote it. The background on poison pills, DLQs and when stopping is right is in [kafka-unprocessable-messages.md](https://github.com/svene/2026-07-26_quarkus-hexagon-demo-mm-per-tech/blob/b2f849396eb60a3aae38918c7fab3033c93bb1d9/docs/architecture/kafka-unprocessable-messages.md).
+Nobody waits for a Kafka consumer's answer, so there is nobody to reject a message to. This reference is the rule for every consumer, whether tta generated it or the user wrote it. The rules are defined in the tta repo, [docs/technologies/kafka/README.md](https://github.com/svene/2026-12-06_tta/blob/main/docs/technologies/kafka/README.md); the background on poison pills, DLQs and when stopping is right is in its [unprocessable-messages.md](https://github.com/svene/2026-12-06_tta/blob/main/docs/technologies/kafka/unprocessable-messages.md).
 
 ## The two kinds
 

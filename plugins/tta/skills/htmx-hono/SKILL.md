@@ -13,6 +13,8 @@ Arguments: `$ARGUMENTS`
 
 ## The technique
 
+The technique is defined in the tta repo: [docs/techniques/htmx-hono/README.md](https://github.com/svene/2026-12-06_tta/blob/main/docs/techniques/htmx-hono/README.md), on the Technology [docs/technologies/http-json-vm/README.md](https://github.com/svene/2026-12-06_tta/blob/main/docs/technologies/http-json-vm/README.md) (envelopes, Component routes, Actions, UI events). This section is how tta generates it in a Quarkus project.
+
 Everything lives in one module, **`inbound-http-json-vm`** (JSON view models for our own UI; `inbound-http-jsonapi` stays for machine clients). tta's `reservation` slice (and `order`, with Kafka) is the pattern for every page.
 
 **Reads: component routes.** One endpoint, `GET /uiroute/{name}` (`cross.htmlrender.infra.UiRouteReceiver`), answers `UiResponse(route, vm)` for every value of the `UiRouteName` enum. Each feature's `*UiReceiver` implements `UiRouteSource` and maps its routes to view-model builders. A route served twice or not at all fails the boot.
@@ -102,7 +104,7 @@ Each component's template (`reservation-page.ts`) sits in its `feature.<x>` pack
    | 14 | `tsc --noEmit` (the `typecheck` execution) missing from the module pom, or bound to a phase after `verify` | major | yes |
    | 15 | `generated/`, `node/` or `node_modules/` not git-ignored, or committed | minor | part: not git-ignored; by hand: committed |
    | 16 | typescript-generator driven by gmavenplus or another script instead of its two plugin executions: a deviation from the technique, recorded in the report | minor | — |
-   | 17 | the README's `## Architecture` section lacks the htmx + Hono link (htmx-hono's `architecture.md`), or it was changed from its generated version | minor | part: the link; by hand: changed from its generated version |
+   | 17 | the README's `## Architecture` section lacks the htmx + Hono link (tta's `docs/techniques/htmx-hono/README.md`), or it was changed from its generated version | minor | part: the link; by hand: changed from its generated version |
 5. **Verify.** Run `./mvnw verify`. The first build downloads Node and the npm packages. It also checks the fixes from step 4. Done when the build is green.
 6. **Report:**
    - the conformance check: the filled-in table from step 4, all 17 rows, as it is;

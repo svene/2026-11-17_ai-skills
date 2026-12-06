@@ -2,6 +2,8 @@
 
 One spec per page or flow in `e2e-playwright/tests/`, named after it (`customer.spec.ts`). tta's `tests/reservation.spec.ts` is the worked example (with Kafka, `order.spec.ts` for an effect that arrives later); if the user changed or deleted it, its copy in the reference render (`./ttaw target/tta/check --choices .tta-scaffolder.properties --non-interactive`, after `rm -rf target/tta/check` (tta refuses a non-empty directory; `target/` is git-ignored)). Follow its shape; don't write specs from memory.
 
+The rules behind these patterns, and why, are defined in the tta repo: [docs/techniques/e2e-testing/README.md](https://github.com/svene/2026-12-06_tta/blob/main/docs/techniques/e2e-testing/README.md) (specs and the htmx rules) and [docs/techniques/e2e-testing/quarkus.md](https://github.com/svene/2026-12-06_tta/blob/main/docs/techniques/e2e-testing/quarkus.md) (the two server modes, the config, seed data).
+
 ## Add a spec
 
 1. **Pick the page or flow** with the user, and read its feature slice: the Receiver behind each URL, the data it shows, what a write changes.

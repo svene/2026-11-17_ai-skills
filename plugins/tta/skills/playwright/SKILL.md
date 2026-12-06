@@ -13,6 +13,8 @@ Arguments: `$ARGUMENTS`
 
 ## The technique
 
+The technique is defined in the tta repo: [docs/techniques/e2e-testing/README.md](https://github.com/svene/2026-12-06_tta/blob/main/docs/techniques/e2e-testing/README.md) for the rules and why, [docs/techniques/e2e-testing/quarkus.md](https://github.com/svene/2026-12-06_tta/blob/main/docs/techniques/e2e-testing/quarkus.md) for the Quarkus setup. This section is what tta generates.
+
 **`e2e-playwright/`** is its own npm project at the project root, next to the Maven modules, run with `npm test`. Maven does not run it: `./mvnw verify` stays fast and needs no browser. (`frontend-maven-plugin` could run it in `integration-test`; set that up only when the user asks.)
 
 | File | Role |
@@ -58,7 +60,7 @@ Arguments: `$ARGUMENTS`
    - **Renamed or deleted pages.** The specs drive tta's pages by heading, label and `/uiroute/<Name>`. If the user renamed the `reservation` or `order` page, its route or its labels, adapt the spec to them, and change `readyURL` in `server.ts` if it names a route that no longer exists. For a slice the user deleted, leave its spec out and say so; if `ReservationPage` is gone, `readyURL` points at a page that answers 2xx (ask if none is obvious).
    - **Test data that clashes with a user rule.** The specs use values valid by tta's rules (`reservation.spec.ts` adds 3 persons, sends `many` for the number error). Where a rule the user added makes such a value invalid, change the value to one valid under that rule. Do not weaken the rule to make a spec pass.
    - **The user's own pages** (a `customer` page) get no spec from the patch. Offer one at the end ([references/writing-specs.md](references/writing-specs.md)).
-   - Watch the shared files the user may have edited: `README.md` (the development.md#end-to-end-tests link in `## Architecture`; keep the user's sections), `.gitignore`. If the user set `quarkus.http.port` for dev, align `DEV_PORT` in `server.ts`.
+   - Watch the shared files the user may have edited: `README.md` (the Playwright link to tta's `docs/techniques/e2e-testing/README.md` in `## Architecture`; keep the user's sections), `.gitignore`. If the user set `quarkus.http.port` for dev, align `DEV_PORT` in `server.ts`.
    - Apply the `.tta-scaffolder.properties` hunk (`playwright=true`), so the recorded Choices stay right.
 
    Done when no conflict markers or `*.rej` files are left.
@@ -78,7 +80,7 @@ Arguments: `$ARGUMENTS`
    | 10 | an htmx action whose `waitForResponse` starts after the action instead of in `Promise.all` with it, or an unanchored `/uiroute/` match | minor | yes |
    | 11 | a spec asserting on data another test or a rerun can change, without a unique run ID | minor | — |
    | 12 | `node_modules/`, `test-results/`, `playwright-report/` not git-ignored, or committed | minor | part: not git-ignored; by hand: committed |
-   | 13 | the README's `## Architecture` section lacks the development.md#end-to-end-tests link, or points at another commit than the reference render's | minor | part: the link; by hand: another commit than the reference render's |
+   | 13 | the README's `## Architecture` section lacks the link to tta's `docs/techniques/e2e-testing/README.md`, or points elsewhere than the reference render's | minor | part: the link; by hand: elsewhere than the reference render's |
    | 14 | a page of the user's own without a spec | minor | yes |
 5. **Verify.** Run `./mvnw verify`, then in `e2e-playwright/`: `npm ci`, `npm run install:browsers`, `npm test`. The first `npm test` builds the whole project before the browser starts; with Kafka it starts `quarkus:dev` and needs Docker. It also checks the fixes from step 4. Done when all exit 0. A red spec is either a page the user changed (adapt the spec) or a real bug the suite found (report it, don't hide it): decide which, and say so.
 6. **Report:**

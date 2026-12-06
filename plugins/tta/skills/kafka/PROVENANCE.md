@@ -1,6 +1,6 @@
 # Provenance
 
-The code now lives in the tta Scaffolder's `kafka` templates; this skill only applies them (`./ttaw diff`). This file records where that code and the skill's rules came from.
+The Kafka Technology is defined in the tta repo, [docs/technologies/kafka/README.md](https://github.com/svene/2026-12-06_tta/blob/main/docs/technologies/kafka/README.md): the rules and the background live there now. The code lives in the tta Scaffolder's `kafka` templates; this skill only applies them (`./ttaw diff`) and checks them. This file records where that code and the skill's rules first came from.
 
 From [svene/2026-07-26_quarkus-hexagon-demo-mm-per-tech](https://github.com/svene/2026-07-26_quarkus-hexagon-demo-mm-per-tech/tree/b2f849396eb60a3aae38918c7fab3033c93bb1d9) at `b2f8493`:
 

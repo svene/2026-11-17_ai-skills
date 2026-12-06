@@ -11,6 +11,8 @@ Arguments: `$ARGUMENTS`
 
 ## The technique
 
+The technique is defined in the tta repo, [docs/techniques/validation/README.md](https://github.com/svene/2026-12-06_tta/blob/main/docs/techniques/validation/README.md), with the rules and why. This section is how tta generates it in a Quarkus project.
+
 Untrusted input from an inbound adapter becomes a domain value only through `parse(...)`, which returns either the value or the constraint violations. An ArchUnit rule in `app-server` turns a direct constructor call in an inbound module into a red `./mvnw verify`. tta's `reservation` slice is the reference shape (`Reservation`, `ParsedReservation`, `ReservationTest` in `core`); with Kafka, `order` too.
 
 - A **domain value** in `core` is a record whose components carry Bean Validation constraints (`Reservation(@NotBlank String name, @Positive int persons)`). It implements a sealed `Parsed<Value>` whose only other case is `Parsed<Value>.Invalid(violations)`. There is no `Valid` wrapper: the value itself is the success case.
