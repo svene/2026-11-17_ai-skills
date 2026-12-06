@@ -9,7 +9,7 @@ lacks inbound-http-jsonapi/$main/reservation/ReservationReceiver.java 'validate\
 lacks inbound-http-json-vm/$main/reservation/ReservationActionReceiver.java 'validate\(' "ReservationActionReceiver still has validate()"
 has app-server/pom.xml 'quarkus-smallrye-health' "the health dependency is gone"
 has README.md '^## Operations' "the README lost the user's section"
-has README.md 'validation\.md' "the README's Architecture section lacks the validation.md link"
+has README.md '2026-12-06_tta/blob/main/docs/techniques/validation/README\.md' "the README's Architecture section lacks the link to tta's docs/techniques/validation/README.md"
 unchanged core/$main/customer inbound-http-jsonapi/$main/customer app-server/src/test/java/org/acme/shop/feature/customer
 ran app-server ValidationArchitectureTest ReservationLimitTest CustomerReceiverTest HealthTest ValidationAcceptanceCheckTest
 ran core ReservationTest

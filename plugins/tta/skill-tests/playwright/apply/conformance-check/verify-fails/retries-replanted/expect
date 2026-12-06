@@ -1,2 +1,2 @@
-# The common check finds retries again.
-retries is not 0
+# Since tta 0.7, PlaywrightConventionsTest finds the retries in ./mvnw verify, before the common check runs.
+retries above 0|retries is not 0

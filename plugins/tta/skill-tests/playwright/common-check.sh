@@ -9,8 +9,8 @@ has $m/playwright.config.ts 'retries: 0' "retries is not 0"
 has $m/server.ts 'DEV_PORT = 8080;' "the dev port is not 8080"
 [ -z "$(git status --porcelain -- $m/node_modules $m/test-results $m/playwright-report)" ] || fail "installed or report files are not ignored"
 [ "$(grep -c 'Playwright end-to-end tests' README.md)" -eq 1 ] || fail "the README needs exactly one Playwright link"
-awk '/^## Architecture$/{s=1;next} /^#/{s=0} s' README.md | grep -q 'hypermedia-quarkus-browser-hono/blob/[0-9a-f]\{40\}/development.md#end-to-end-tests' \
-  || fail "the Playwright link is not in ## Architecture or not a permalink"
+awk '/^## Architecture$/{s=1;next} /^#/{s=0} s' README.md | grep -q '2026-12-06_tta/blob/main/docs/techniques/e2e-testing/README\.md' \
+  || fail "the Playwright link to tta's docs/techniques/e2e-testing/README.md is not in ## Architecture"
 grep -qE '[0-9]+ passed' "$RUN_LOG" || fail "npm test passed nothing"
 grep -qE '[0-9]+ failed' "$RUN_LOG" && fail "npm test failed"
 choice playwright true
