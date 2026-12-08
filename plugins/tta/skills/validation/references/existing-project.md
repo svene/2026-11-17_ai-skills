@@ -16,7 +16,7 @@ The pattern for every stage is tta's `reservation` slice in this project (or its
 5. **The Receiver.**
    - The DTO stays the wire format. Remove its constraint annotations and the `@Valid` on the parameter.
    - Log `<OP>_RECEIVED`.
-   - Switch on `parse()`. The invalid branch follows the boundary's reference in `boundaries/` (Kafka: the kafka skill's `unprocessable-messages.md`), and maps the violations through the module's shared mapper (`ViolationJson.of`, `FormErrors.of`, `FieldViolation.of`). A Receiver with its own mapping code switches to the shared one, and a JSON API Receiver that builds its own 400 switches to `BadRequest.of(LOG, "<OP>_INVALID", …)`.
+   - Switch on `parse()`. The invalid branch follows the boundary's reference in `boundaries/` (Kafka: the kafka skill's `unprocessable-messages.md`), and maps the violations through the module's shared mapper (`ProblemResponse.invalidInput`, `FormErrors.of`, `FieldViolation.of`). A Receiver with its own mapping code switches to the shared one, and a JSON API Receiver that builds its own 400 switches to `ProblemResponse.invalidInput(LOG, "<OP>_INVALID", …)`: problem details ([boundaries/http-jsonapi.md](boundaries/http-jsonapi.md)).
    - If an exception mapper for `ConstraintViolationException` now has no other user, tell the user. Don't remove it unasked.
 6. **Tests.**
    - A unit test of `parse` in `core`, shaped like `ReservationTest`: a valid value, each violation, and non-numeric text if there is a text overload.

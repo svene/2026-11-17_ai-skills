@@ -43,13 +43,13 @@ Only the invalid branch differs between kinds of boundary:
 
 | Boundary | Invalid input | Reference |
 |---|---|---|
-| HTTP JSON API (`inbound-http-jsonapi`) | 400 with `[{"field": …, "message": …}]` | [boundaries/http-jsonapi.md](references/boundaries/http-jsonapi.md) |
+| HTTP JSON API (`inbound-http-jsonapi`) | 400 as `application/problem+json` problem details, `errors: [{detail, pointer}]` | [boundaries/http-jsonapi.md](references/boundaries/http-jsonapi.md) |
 | HTML/htmx (`inbound-http-json-vm`) | 400 with `{route, vm: {…, errors: {field: message}}}`, re-rendered into the same target | [boundaries/http-json-vm.md](references/boundaries/http-json-vm.md) |
 | Kafka (`inbound-kafka`) | WARN and skip by default; unprocessable → dead-letter topic | the kafka skill's [unprocessable-messages.md](../kafka/references/unprocessable-messages.md) |
 | In-process events | none: trusted data, throwing constructor | [boundaries/in-process-events.md](references/boundaries/in-process-events.md) |
 | anything else | | [boundaries/new-boundary.md](references/boundaries/new-boundary.md) |
 
-400 (not 422) is the status for invalid input on every HTTP boundary. Every boundary maps the violations through one shared class, never through code in the Receiver: core's `cross.validation.FieldViolation.of(violations)` (field = the last node of the property path, sorted by field, then message), and on top of it `cross.jsonapi.ViolationJson.of` and `cross.htmlrender.infra.FormErrors.of`. The JSON API's 400 is built by the shared `cross.jsonapi.BadRequest.of(LOG, "<OP>_INVALID", violations)`, which also logs the invalid event.
+400 (not 422) is the status for invalid input on every HTTP boundary. Every boundary maps the violations through one shared class, never through code in the Receiver: core's `cross.validation.FieldViolation.of(violations)` (the path from the input's root, sorted by path, then message; the field is its last node), and on top of it `cross.htmlrender.infra.FormErrors.of` for forms. The JSON API's 400 is built by the shared `cross.jsonapi.ProblemResponse.invalidInput(LOG, "<OP>_INVALID", violations)`, which turns the paths into JSON Pointers and also logs the invalid event; every other JSON API error (a Business rule's 409) goes through `ProblemResponse` too.
 
 ## Inputs
 
@@ -96,8 +96,8 @@ Only the invalid branch differs between kinds of boundary:
    | 6 | a `switch` over a `Parsed*` result with a `default` branch (it hides a new case) | minor | — |
    | 7 | a domain value that implements `Parsed*` but has no `parse()`, or whose `parse()` throws | major | part: a missing static `parse()`; by hand: a `parse()` that throws |
    | 8 | a domain value that validates in `parse()` with its own checks instead of `ConstructorValidation` | minor | part: no `ConstructorValidation.validateParameters` call; by hand: own checks beside it |
-   | 9 | a Receiver that maps violations itself instead of through `FieldViolation.of`, `ViolationJson.of` or `FormErrors.of` | minor | yes |
-   | 10 | a JSON API Receiver that builds its own 400 instead of calling `BadRequest.of` | minor | part: `Response.Status.BAD_REQUEST` or `BadRequestException`; by hand: a literal `status(400)` |
+   | 9 | a Receiver that maps violations itself instead of through `FieldViolation.of`, `ProblemResponse.invalidInput` or `FormErrors.of` | minor | yes |
+   | 10 | a JSON API Receiver that builds its own 400 or 409, or its own `application/problem+json` body, instead of calling `ProblemResponse` | minor | part: `json_api_answers_errors_through_problem_response` (`Response.Status.BAD_REQUEST` or `CONFLICT`, `BadRequestException`, `application/problem+json` outside `ProblemResponse`); by hand: a literal `status(400)` or `status(409)` |
    | 11 | a Receiver without `<OP>_RECEIVED`, or an invalid branch without `<OP>_INVALID` at WARN | minor | — |
    | 12 | a Kafka consumer that breaks the kafka skill's [unprocessable-messages.md](../kafka/references/unprocessable-messages.md) rules | major | — |
    | 13 | an HTTP invalid branch with a status other than 400 | minor | — |
