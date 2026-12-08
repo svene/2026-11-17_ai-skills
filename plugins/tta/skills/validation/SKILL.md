@@ -84,9 +84,11 @@ Only the invalid branch differs between kinds of boundary:
    - Copy generated files from `target/tta/render` where patching them is pointless. Apply the `.tta-scaffolder.properties` hunk (`validation=true`), so the recorded Choices stay right.
 
    Done when no conflict markers or `*.rej` files are left and every user rule found has a home on a domain value.
-4. **Check conformance.** Go through the 16 rows of the checklist below against the changed project, one by one. Check the rows by hand, except in a project from tta 0.7 or later (`scaffolder-version` in `.tta-scaffolder.properties`) that has `ValidationArchitectureTest` and `ValidationConventionsTest` (both) in `app-server/src/test/java/`, not `@Disabled`: there `./mvnw verify` checks the rows marked in the Build column. Give a `yes` row the verdict `build` (`| <#> | <check, shortened> | build |`); step 5's green build confirms it, and a test that fails there is a finding, fixed like any other. Check the by-hand part of a `part` row and give it `clean` or `finding`. Where a row compares files, compare with the reference render in `target/tta/ref` (render it with `./ttaw target/tta/ref --choices .tta-scaffolder.properties --non-interactive` if it is not there yet). Fix a finding in what this skill added or merged now; leave a finding in the user's own code for the report. The output of this step is the filled-in table: one line per row, `| <#> | <check, shortened> | clean |` (also for a row that does not apply), or `| <#> | <check, shortened> | finding (<severity>): <file:line>, fixed / left for the user |`. Done when the table has all 16 rows, each `clean`, `finding` or `build`, and no major finding is left in what this skill changed.
+4. **Check conformance.** Go through the 14 rows of the checklist below against the changed project, one by one. Check the rows by hand, except in a project from tta 0.7 or later (`scaffolder-version` in `.tta-scaffolder.properties`) that has `ValidationArchitectureTest` and `ValidationConventionsTest` (both) in `app-server/src/test/java/`, not `@Disabled`: there `./mvnw verify` checks the rows marked in the Build column. Give a `yes` row the verdict `build` (`| <#> | <check, shortened> | build |`); step 5's green build confirms it, and a test that fails there is a finding, fixed like any other. Check the by-hand part of a `part` row and give it `clean` or `finding`. Where a row compares files, compare with the reference render in `target/tta/ref` (render it with `./ttaw target/tta/ref --choices .tta-scaffolder.properties --non-interactive` if it is not there yet). Fix a finding in what this skill added or merged now; leave a finding in the user's own code for the report. The output of this step is the filled-in table: one line per row, `| <#> | <check, shortened> | clean |` (also for a row that does not apply), or `| <#> | <check, shortened> | finding (<severity>): <file:line>, fixed / left for the user |`. Done when the table has all 14 rows, each `clean`, `finding` or `build`, and no major finding is left in what this skill changed.
 
    The rule only sees direct constructor calls in inbound modules. For a reflection-based construction or a mapper library, search for it too.
+
+   The JSON API's error rules (errors through `ProblemResponse`, the unreadable-body mappers) hold without validation too, so the triptych skill's conformance check has them.
 
    | # | Check | Severity | Build (tta ≥ 0.7) |
    |---|---|---|---|
@@ -99,16 +101,14 @@ Only the invalid branch differs between kinds of boundary:
    | 7 | a domain value that implements `Parsed*` but has no `parse()`, or whose `parse()` throws | major | part: a missing static `parse()`; by hand: a `parse()` that throws |
    | 8 | a domain value that validates in `parse()` with its own checks instead of `ConstructorValidation` | minor | part: no `ConstructorValidation.validateParameters` call; by hand: own checks beside it |
    | 9 | a Receiver that maps violations itself instead of through `FieldViolation.of`, `ProblemResponse.invalidInput` or `FormErrors.of` | minor | yes |
-   | 10 | a JSON API Receiver that builds its own 400 or 409, or its own `application/problem+json` body, instead of calling `ProblemResponse` | minor | part: `json_api_answers_errors_through_problem_response` (`Response.Status.BAD_REQUEST` or `CONFLICT`, `BadRequestException`, `application/problem+json` outside `ProblemResponse`); by hand: a literal `status(400)` or `status(409)` |
-   | 11 | a Receiver without `<OP>_RECEIVED`, or an invalid branch without `<OP>_INVALID` at WARN | minor | — |
-   | 12 | a Kafka consumer that breaks the kafka skill's [unprocessable-messages.md](../kafka/references/unprocessable-messages.md) rules | major | — |
-   | 13 | an HTTP invalid branch with a status other than 400 | minor | — |
-   | 14 | `core` without its own `quarkus-hibernate-validator` dependency | minor | yes |
-   | 15 | the README's `## Architecture` section lacks the link to tta's `docs/techniques/validation/README.md` | minor | yes |
-   | 16 | a JSON API Receiver class with a `@POST`/`@PUT`/`@PATCH` method taking a body (a parameter without a JAX-RS annotation) that lacks the two unreadable-body `@ServerExceptionMapper` methods, for `MismatchedInputException` and `WebApplicationException` ([A body that cannot be read](references/boundaries/http-jsonapi.md#a-body-that-cannot-be-read)) | major | yes, when `ValidationArchitectureTest` has `json_api_receivers_map_unreadable_bodies`; otherwise by hand |
+   | 10 | a Receiver without `<OP>_RECEIVED`, or an invalid branch without `<OP>_INVALID` at WARN | minor | — |
+   | 11 | a Kafka consumer that breaks the kafka skill's [unprocessable-messages.md](../kafka/references/unprocessable-messages.md) rules | major | — |
+   | 12 | an HTTP invalid branch with a status other than 400 | minor | — |
+   | 13 | `core` without its own `quarkus-hibernate-validator` dependency | minor | yes |
+   | 14 | the README's `## Architecture` section lacks the link to tta's `docs/techniques/validation/README.md` | minor | yes |
 5. **Verify.** Run `./mvnw verify` (with Kafka, the tests need Docker). It also checks the fixes from step 4. Done when the build is green. A red test after moving a user rule is either clashing test data (fix the data) or a rule moved wrongly (fix the rule): decide which, and say so.
 6. **Report:**
-   - the conformance check: the filled-in table from step 4, all 16 rows, as it is;
+   - the conformance check: the filled-in table from step 4, all 14 rows, as it is;
    - what was added: `Parsed*` types and `parse()` on the generated domain values, `ConstructorValidation`, `FieldViolation`, the boundary mappers, `ValidationArchitectureTest`, the tests and the README link;
    - what was adapted: each user rule and the constraint it became; each test value changed because of it; every file where the patch did not apply as is;
    - behaviour changes: every boundary that now enforces a rule it did not before (for example "the htmx form now rejects more than 20 persons too"), any response body that changed for clients;

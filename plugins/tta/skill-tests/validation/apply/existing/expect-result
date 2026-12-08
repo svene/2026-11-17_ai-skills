@@ -3,4 +3,4 @@
 form|htmx|ReservationActionReceiver
 # Step 4 ran the conformance check, and step 5 reports it row by row: a bullet with a verdict.
 # Step 4 fills in the conformance checklist, and step 6 reports it: a verdict for every row.
-rows 16
+rows 14
