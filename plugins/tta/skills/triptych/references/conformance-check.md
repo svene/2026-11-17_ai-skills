@@ -4,7 +4,7 @@ Find every deviation, fix only what the user approves, and never commit. The ref
 
 ## 1. Make sure the rules run
 
-`app-server` must hold `devsupport/TriptychArchitecture`, `TriptychArchitectureConfig`, `ArchitectureTest`, `QuarkusConventionsTest` and `src/test/resources/archunit.properties`. A missing one is a major finding; restore it from the reference render. The project owns these files: report any rule it has weakened or removed.
+`app-server` must hold `devsupport/TriptychArchitecture`, `TriptychArchitectureConfig`, `ArchitectureTest`, `QuarkusConventionsTest` and `src/test/resources/archunit.properties`. A missing one is a major finding; restore it from the reference render. The project owns these files: report any rule it has weakened or removed. With an `inbound-http-jsonapi` module, `ArchitectureTest` from tta 0.9 also runs the JSON API's two error rules; a project from an older tta lacks them, which is not a finding.
 
 Done when surefire reports `ArchitectureTest` and `QuarkusConventionsTest` as run.
 
@@ -25,6 +25,8 @@ Run `./mvnw verify`, then walk the checklist. Every row is either a finding or c
 | an `*API` or `*Port` interface, or a class whose suffix contradicts its role or module | minor |
 | `jandex-maven-plugin` in a pom (stale-index risk after IDE rebuilds; `beans.xml` replaces it) | minor |
 | the README's `## Architecture` section, or its links, removed | minor |
+| a JSON API Receiver that builds its own 400 or 409, or its own `application/problem+json` body, instead of calling `ProblemResponse` ([errors are problem details](https://github.com/svene/2026-12-06_tta/blob/main/docs/technologies/http-jsonapi/README.md#errors-are-problem-details)). `ArchitectureTest`'s `json_api_answers_errors_through_problem_response` finds `Response.Status.BAD_REQUEST` or `CONFLICT`, `BadRequestException` and `application/problem+json` outside `ProblemResponse`; check a literal `status(400)` or `status(409)` by hand, and the whole row when the rule is missing (projects from tta before 0.9) | minor |
+| a JSON API Receiver class with a `@POST`/`@PUT`/`@PATCH` method taking a body (a parameter without a JAX-RS annotation) that lacks the two unreadable-body `@ServerExceptionMapper` methods, for `MismatchedInputException` and `WebApplicationException` ([a body that cannot be read](https://github.com/svene/2026-12-06_tta/blob/main/docs/technologies/http-jsonapi/validation.md#both-a-body-that-cannot-be-read)). `ArchitectureTest`'s `json_api_receivers_map_unreadable_bodies` checks it; by hand when the rule is missing (projects from tta before 0.9) | major |
 
 Done when every checklist row is marked either finding or clean.
 

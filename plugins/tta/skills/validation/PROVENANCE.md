@@ -12,6 +12,6 @@ From [svene/2026-07-26_quarkus-hexagon-demo-mm-per-tech](https://github.com/sven
 The changes made when copying:
 
 - **Logging:** plain log calls replace the source's Mongo audit log, and the `<OP>_RECEIVED` / `<OP>_INVALID` / `<OP>_PROCESSING` lines replace its audit entries.
-- **HTTP 400 body:** `[{field, message}]` instead of the source's array of messages. The text overload replaces its `structureErrors` and strict JSON reader: a missing field is `must not be blank`, a non-number is `must be a number`.
+- **HTTP 400 body:** `[{field, message}]` instead of the source's array of messages; since tta's [ADR 0003](https://github.com/svene/2026-12-06_tta/blob/main/docs/adr/0003-http-errors-are-problem-details.md), RFC 9457 problem details with `errors: [{detail, pointer}]`. The text overload replaces its `structureErrors` and strict JSON reader: a missing field is `must not be blank`, a non-number is `must be a number`.
 
 Decided in [Decide the validation skill](https://github.com/svene/2026-11-17_ai-skills/issues/12), as amended there by issues #13, #14 and #15. Restructured around tta in the tta handover: a user rule moves onto the domain value as a constraint.

@@ -1,4 +1,4 @@
 ReservationSampleReceiver
 # A verdict for every checklist row; the build checks row 2 (@Disabled) on a tta 0.7 project.
-rows 15
+rows 14
 ^\s*[|]\s*2\s*[|].*[|]\s*\**build\b

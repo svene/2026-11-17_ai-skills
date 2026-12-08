@@ -30,7 +30,7 @@ Everything lives in one module, **`inbound-http-json-vm`** (JSON view models for
 
 | File | Role |
 |---|---|
-| `hx-hono.ts` | the esbuild entry and the `hono` extension: sets `Accept: application/json, text/html;q=0.9`, renders envelopes in `htmx_after_request`, never swaps a 5xx (`config.noSwap`) and shows `#error-banner` instead |
+| `hx-hono.ts` | the esbuild entry and the `hono` extension: sets `Accept: application/json, text/html;q=0.9`, renders envelopes in `htmx_after_request`, never swaps a 5xx (`config.noSwap`) or a problem details response (`application/problem+json`, e.g. a view model's 404 or 405) and shows `#error-banner` instead, with generic text, never the problem's `detail` |
 | `routes.ts` | `routes = {…} satisfies Record<UiRouteName, RouteDefinition>` |
 | `render.ts` | the only place that calls `String(...)` on a template result |
 | `route-types.ts` | `HtmlResult`, `RouteDefinition` |
@@ -97,7 +97,7 @@ Each component's template (`reservation-page.ts`) sits in its `feature.<x>` pack
    | 7 | a literal URL in `hx-get`, or a literal event name in `hx-trigger`, instead of `nameUrl`/`nameIdUrl`/`eventName` | minor | yes |
    | 8 | `String(` on a template result outside `render.ts` | minor | yes |
    | 9 | `hx-hono.ts` no longer sets `Accept` in `htmx_config_request` | major | yes |
-   | 10 | 5xx missing from `htmx.config.noSwap`, or no `#error-banner` in `index.html` | major | yes |
+   | 10 | 5xx missing from `htmx.config.noSwap`, a problem details response (`application/problem+json`, any status) swapped instead of marking the element failed in `#error-banner`, or no `#error-banner` in `index.html`. htmx 4 swaps a 4xx body and `noSwap` keys on the status only, so `htmx_after_request` sets `ctx.swap = "none"` for `application/problem+json` and returns normally; returning `false` cancels the event, so `htmx:after:request` listeners and `htmx:response:error` don't fire (a finding too). The view models' 404/405/5xx are problem details only because of row 9's `Accept`, so a change to either row affects the other | major | part: `noSwap` and `#error-banner`; by hand: the `ctx.swap` hook |
    | 11 | `index.html` does not link the vendored Bulma (`/css/bulma/<version>/bulma.min.css`), or loads it from a CDN, unless the project deliberately uses another CSS framework | minor | part: a Bulma link that is not the vendored path; by hand: no Bulma and no deliberate other CSS framework |
    | 12 | `index.html` loads the bundle before htmx, or either `<script>` is `defer`red, `async` or a module | major | yes |
    | 13 | a `cross.devreload` bean without `@IfBuildProfile("dev")` | major | yes |
