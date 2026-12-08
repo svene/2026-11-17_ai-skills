@@ -32,12 +32,13 @@ Content type `application/problem+json`, the type `<base>/invalid-input` (base f
 - No `detail` at the top level and no `instance`: the type, `title` and `errors` say it all.
 - A Business rule is not validation: its `409` is problem details too, with its own `ProblemType` constant and its
   data in extension members (`ProblemResponse.of(LOG, "<OP>_REJECTED", ProblemType.INSUFFICIENT_STOCK, Map.of("shortages", …))`).
-- **The global mappers** answer every other 4xx and 5xx as problem details: `NotFoundException`,
-  `NotAllowedException`, any other `WebApplicationException` with its own status, and any other `Throwable` as 500
-  (logged; the exception never goes into the body), with the body from `ProblemResponse.aboutBlank(status)`. They live once per application, in the assembly module, and
-  answer problem details only to a JSON caller: one whose `Accept` names `application/json` or
-  `application/problem+json`. A wildcard (`*/*`, `application/*`) does not count, so browsers and curl get the
-  server's default error response, and a module that serves HTML keeps its own error pages. A 405 never reaches a
+- **The global mappers** answer every other 4xx and 5xx as problem details. There are two, once per application,
+  in the assembly module: one for every `WebApplicationException` (404, 405, 406, 415, … with its own status) and
+  one for any other `Throwable` as 500 (logged; the exception never goes into the body). The body comes from
+  `ProblemResponse.aboutBlank(status)`. They answer problem details only to a JSON caller: one whose `Accept` names
+  `application/json` or `application/problem+json`. A wildcard (`*/*`, `application/*`) does not count. Any other
+  caller gets `e.getResponse()` unchanged, so browsers and curl get the server's default error response, and a
+  module that serves HTML keeps its own error pages. A 405 never reaches a
   resource-local mapper: JAX-RS decides it before it matches the class.
 - Before ADR 0003 (tta before the release that carries it) the body was `[{"field", "message"}]`, built by
   `cross.jsonapi.ViolationJson.of` and `BadRequest.of`, and there were no unreadable-body mappers. A project still
@@ -115,7 +116,8 @@ public Response mapWebApplicationException(WebApplicationException e) {
   `WebApplicationException` the class throws (a `NotFoundException`) is answered by `ProblemResponse.aboutBlank(status)`,
   the code the global mappers use too, so it is problem details: `e.getResponse()` would give an empty body. Unlike
   the global mappers it doesn't check `Accept`: every error the JSON API answers is problem details. It must never
-  return `null`, which Quarkus answers with 204.
+  return `null`, which Quarkus answers with 204. Over HTTP this fallback is rarely reached: an unknown path (404)
+  or a 415 goes to the global mappers.
 - An empty body and a JSON `null` don't fail in Jackson: they reach the method as `null` (see the null body above).
 - These mappers handle deserialization, which is not validation. Detail:
   [Both: a body that cannot be read](https://github.com/svene/2026-12-06_tta/blob/main/docs/technologies/http-jsonapi/validation.md#both-a-body-that-cannot-be-read).
@@ -130,3 +132,5 @@ A `@QuarkusTest` in `app-server`, shaped like tta's `ReservationReceiverTest`:
 - an invalid request never reaches the Handler
 - invalid JSON and an object where a value belongs give a 400 problem of the same type
 - with a Text wire type, `"abc"` for a number gives `must be a number` with its pointer
+- the second mapper's fallback, called directly (`receiver.mapWebApplicationException(new NotFoundException())`),
+  since a request rarely reaches it: a 404 problem
