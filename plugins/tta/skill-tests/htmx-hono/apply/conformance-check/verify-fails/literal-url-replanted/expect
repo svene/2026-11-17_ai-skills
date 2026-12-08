@@ -1,2 +1,3 @@
-# check.sh finds the literal mutation URL that tsc lets through.
-literal mutation URL
+# check.sh finds the literal mutation URL that tsc lets through; since tta 0.9, HtmxHonoConventionsTest finds it in
+# ./mvnw verify, before check.sh runs.
+literal mutation URL|mutation attributes with a literal URL
