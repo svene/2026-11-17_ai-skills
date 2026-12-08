@@ -34,7 +34,7 @@ Content type `application/problem+json`, the type `<base>/invalid-input` (base f
   data in extension members (`ProblemResponse.of(LOG, "<OP>_REJECTED", ProblemType.INSUFFICIENT_STOCK, Map.of("shortages", …))`).
 - **The global mappers** answer every other 4xx and 5xx as problem details: `NotFoundException`,
   `NotAllowedException`, any other `WebApplicationException` with its own status, and any other `Throwable` as 500
-  (logged; the exception never goes into the body). They live once per application, in the assembly module, and
+  (logged; the exception never goes into the body), with the body from `ProblemResponse.aboutBlank(status)`. They live once per application, in the assembly module, and
   answer problem details only to a JSON caller: one whose `Accept` names `application/json` or
   `application/problem+json`. A wildcard (`*/*`, `application/*`) does not count, so browsers and curl get the
   server's default error response, and a module that serves HTML keeps its own error pages. A 405 never reaches a
@@ -103,7 +103,7 @@ public Response mapMismatchedInput(MismatchedInputException e) {
 public Response mapWebApplicationException(WebApplicationException e) {
     return JsonInputErrors.of(e)
             .map(violations -> ProblemResponse.invalidInput(LOG, "JSON_UNREADABLE", violations))
-            .orElseGet(() -> /* the global mappers' code for e */);
+            .orElseGet(() -> ProblemResponse.aboutBlank(e.getResponse().getStatusInfo()));
 }
 ```
 
@@ -112,9 +112,10 @@ public Response mapWebApplicationException(WebApplicationException e) {
   contract, not the Java type.
 - The event is `JSON_UNREADABLE` at WARN, with no `<OP>_RECEIVED` before it: the method never ran.
 - The second mapper unwraps the `WebApplicationException` Quarkus throws for JSON it can't tokenize. Any other
-  `WebApplicationException` the class throws (a `NotFoundException`) goes to the same code as the global mappers, so
-  it is problem details too: `e.getResponse()` would give an empty body. It must never return `null`, which Quarkus
-  answers with 204.
+  `WebApplicationException` the class throws (a `NotFoundException`) is answered by `ProblemResponse.aboutBlank(status)`,
+  the code the global mappers use too, so it is problem details: `e.getResponse()` would give an empty body. Unlike
+  the global mappers it doesn't check `Accept`: every error the JSON API answers is problem details. It must never
+  return `null`, which Quarkus answers with 204.
 - An empty body and a JSON `null` don't fail in Jackson: they reach the method as `null` (see the null body above).
 - These mappers handle deserialization, which is not validation. Detail:
   [Both: a body that cannot be read](https://github.com/svene/2026-12-06_tta/blob/main/docs/technologies/http-jsonapi/validation.md#both-a-body-that-cannot-be-read).
