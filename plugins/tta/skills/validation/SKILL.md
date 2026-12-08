@@ -15,16 +15,18 @@ The technique is defined in the tta repo, [docs/techniques/validation/README.md]
 
 Untrusted input from an inbound adapter becomes a domain value only through `parse(...)`, which returns either the value or the constraint violations. An ArchUnit rule in `app-server` turns a direct constructor call in an inbound module into a red `./mvnw verify`. tta's `reservation` slice is the reference shape (`Reservation`, `ParsedReservation`, `ReservationTest` in `core`); with Kafka, `order` too.
 
-- A **domain value** in `core` is a record whose components carry Bean Validation constraints (`Reservation(@NotBlank String name, @Positive int persons)`). It implements a sealed `Parsed<Value>` whose only other case is `Parsed<Value>.Invalid(violations)`. There is no `Valid` wrapper: the value itself is the success case.
+- A **domain value** in `core` is a record whose components carry Bean Validation constraints (`Reservation(@NotBlank String name, @Positive int persons)`). It implements a sealed `Parsed<Value>` whose only other case is `Parsed<Value>.Invalid(violations)`. There is no `Valid` wrapper ([RVALID-WRAPPER](https://github.com/svene/2026-12-06_tta/blob/main/docs/techniques/validation/README.md#rejected-alternatives)): the value itself is the success case.
 - `parse(...)` validates the arguments against the canonical constructor's constraints and returns the value or `Invalid`. The compact constructor runs the same check and throws `IllegalArgumentException`: for **trusted data only** (tests, data the application produced itself, in-process events). Both go through `cross.validation.ConstructorValidation` on a constructor cached in a static field.
 - Callers `switch` exhaustively over the result, without `default`. A new case is a compile error, not a forgotten branch.
-- **Text input** (a form field, a JSON string) gets a private, never-invoked constructor with the text parameters and their own constraints (`@Pattern(…, message = "must be a number")`) and a `parse(String, String)` that validates against it first. A non-number becomes a violation with a field name, not a 400 from Jackson. Limitation: when the text check fails, only the text violations are reported.
+- **Text input** (a form field, a field of a JSON API's Text wire type) gets a private, never-invoked constructor with the text parameters and their own constraints (`@Pattern(…, message = "must be a number")`) and a `parse(String, String)` that validates against it first. A non-number becomes a violation with a field name, not a 400 from Jackson. Limitation: when the text check fails, only the text violations are reported.
 - **The rules live on the record, once.** Every boundary that parses into it (the JSON API, the htmx form, a Kafka consumer) enforces the same rules. A rule added as an annotation on a component applies everywhere at once.
 
 **Why not …**
 
-- **`@Valid` on the Receiver parameter:** it validates a DTO, not the domain value. The Handler can still be called with an unchecked value, and the violation is an exception mapped elsewhere, not a branch the adapter has to handle.
-- **Deserializing straight into the domain type:** it couples the wire format to the domain and turns every bad field into a deserialization error without a field name. The DTO stays the wire format.
+The tta repo's [Rejected alternatives](https://github.com/svene/2026-12-06_tta/blob/main/docs/techniques/validation/README.md#rejected-alternatives) give each one a ref; cite it when you tell the user why not.
+
+- **`@Valid` on the Receiver parameter** ([RVALID-ON-WIRE-TYPE](https://github.com/svene/2026-12-06_tta/blob/main/docs/techniques/validation/README.md#rejected-alternatives)): it validates the Wire type, not the domain value, and is a second copy of the rules. The Handler can still be called with an unchecked value, and the violation is an exception mapped elsewhere, not a branch the adapter has to handle.
+- **Deserializing straight into the domain type** ([RDESERIALIZE-INTO-DOMAIN](https://github.com/svene/2026-12-06_tta/blob/main/docs/techniques/validation/README.md#rejected-alternatives)): a violation becomes a 500, and it couples the wire format to the domain. The Receiver reads into its Wire type: on a JSON API a Text wire type, every value field `String` ([boundaries/http-jsonapi.md](references/boundaries/http-jsonapi.md#the-wire-type)).
 - **Relying on the validator that comes in transitively** (e.g. through `quarkus-rest`): `core` must not depend on an adapter's choices. `core` declares `quarkus-hibernate-validator` itself.
 
 **The rule.** `app-server`'s `devsupport/ValidationArchitectureTest` holds `inbound_adapters_construct_domain_values_only_via_parse`: no class in an `inbound-*` module may call a constructor of a type that implements a `Parsed*` interface. It is separate from triptych's `ArchitectureTest`, and the project owns it.
@@ -90,7 +92,7 @@ Only the invalid branch differs between kinds of boundary:
    |---|---|---|---|
    | 1 | `ValidationArchitectureTest` failures: an inbound class calls a domain value's constructor. One finding per call. | major | yes |
    | 2 | `@Disabled` on `ValidationArchitectureTest` | major | yes |
-   | 3 | `@Valid`, or constraint annotations, on a Receiver parameter or a DTO in an `inbound-*` module | major | yes |
+   | 3 | `@Valid`, or constraint annotations, on a Receiver parameter or a Wire type in an `inbound-*` module | major | yes |
    | 4 | a Receiver that passes request fields to a Handler without `parse()`, or checks them inline | major | — |
    | 5 | a business rule checked in a Receiver or Handler instead of as a constraint on the domain value | major | — |
    | 6 | a `switch` over a `Parsed*` result with a `default` branch (it hides a new case) | minor | — |

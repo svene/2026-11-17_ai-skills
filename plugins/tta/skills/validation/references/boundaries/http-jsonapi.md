@@ -22,18 +22,40 @@ Content type `application/problem+json`, the type `<base>/invalid-input` (base f
 - **`detail`** is the violation's message, **`pointer`** a JSON Pointer to the offending value in the request
   body, made from the violation's path: `#/persons`, `#/items/1/quantity` for an item of a list, `#` for the whole
   body. Hibernate Validator reports a constructor parameter as `Reservation.persons`, so the pointer is `#/persons`.
-  This works when the DTO's field names match the record's components; when they differ, rename the fields of the
-  mapped violations in that Receiver.
+  This works when the Wire type's field names match the record's components; when they differ, rename the fields of
+  the mapped violations in that Receiver.
 - No `detail` at the top level and no `instance`: the type, `title` and `errors` say it all.
 - A Business rule is not validation: its `409` is problem details too, with its own `ProblemType` constant and its
   data in extension members (`ProblemResponse.of(LOG, "<OP>_REJECTED", ProblemType.INSUFFICIENT_STOCK, Map.of("shortages", …))`).
+- Before ADR 0003 (tta before the release that carries it) the body was `[{"field", "message"}]`, built by
+  `cross.jsonapi.ViolationJson.of` and `BadRequest.of`, and there were no unreadable-body mappers. A project still
+  generated that way keeps them until it is migrated; don't mix the two in one module.
+
+## The Wire type
+
+The **Wire type** is the request record the Receiver reads into (`ReservationJson`). It stays bare: no constraint
+annotations and no `@Valid` ([RVALID-ON-WIRE-TYPE](https://github.com/svene/2026-12-06_tta/blob/main/docs/techniques/validation/README.md#rejected-alternatives)), and Jackson deserializes into it, never into the domain
+value ([RDESERIALIZE-INTO-DOMAIN](https://github.com/svene/2026-12-06_tta/blob/main/docs/techniques/validation/README.md#rejected-alternatives)). The contract stays typed either way: a caller who follows it sends `2` for
+`persons` and cannot tell which of the two Wire types the Receiver reads into
+([Typed or text wire type](https://github.com/svene/2026-12-06_tta/blob/main/docs/techniques/validation/README.md#typed-or-text-wire-type)).
+
+- **Text wire type (use this; tta generates it).** Every value field is `String`
+  (`ReservationJson(String name, String persons)`), and the Receiver calls the domain's text overload
+  `parse(String, String)`. A missing field is `must not be blank`, `"abc"`, `5.7` or `true` is `must be a number`,
+  each with its pointer and together with the domain violations, in one 400. The Receiver has one layer of checks
+  (the domain), and the text overload is needed for forms anyway.
+- **Typed wire type (the alternative you will meet; the supermarket demo uses it).** Fields have the contract's types
+  (`Integer persons`). Then the Receiver needs three layers: a strict reader for this resource
+  (`@CustomDeserialization(StrictJsonReader.class)`, or Jackson accepts `"5"` and truncates `5.7`), a structure check
+  for missing fields (boxed types, so a missing field stays `null`), then the typed `parse()`. A wrong type stops the
+  request before any other check. Its only gain: a spec generated from the code shows the contract's types without
+  help. Keep an existing Typed wire type when the user wants it; don't introduce one.
+
+With a Text wire type, a spec generated from the code shows text: each field states its contract type once
+(e.g. `@Schema(type = INTEGER)`).
 
 ## The shape
 
-- **The DTO stays the wire format**: a plain record (`ReservationJson`), with no constraint annotations and no `@Valid`.
-  Numbers the user types are `String` on the wire, so `"abc"` reaches `parse(String, String)` and becomes a
-  violation with a field name, not a Jackson error without one. If the API must accept JSON numbers only, keep the
-  number type and accept Jackson's 400 for the wrong type.
 - **A null body** (an empty request) is answered before `parse()`, with the pointer `#`:
   `ProblemResponse.invalidInput(LOG, "<OP>_INVALID", List.of(new FieldViolation(List.of(), "must not be empty")))`.
   A missing field arrives as `null` and is reported by the domain's `@NotBlank` (on the text constructor).
@@ -49,9 +71,39 @@ Content type `application/problem+json`, the type `<base>/invalid-input` (base f
 
 No exception mapper is involved in validation: the 400 is built in the method from the switch.
 
-Before ADR 0003 (tta before the release that carries it) the body was `[{"field", "message"}]`, built by
-`cross.jsonapi.ViolationJson.of` and `BadRequest.of`. A project still generated that way keeps them until it is
-regenerated or migrated; don't mix the two in one module.
+## A body that cannot be read
+
+Invalid JSON, and an object or array where a single value belongs, fail in Jackson before the method runs, with
+either Wire type (with a Typed wire type, a value of the wrong JSON type too). Without a mapper the client gets
+Quarkus's own body, or an empty 400: not problem details. So **every Receiver class that has a method with a JSON
+body declares two `@ServerExceptionMapper` methods, inside the class** (outside it, or in a base class, Quarkus
+applies them to every resource, including the HTML and view-model modules). Both delegate to the shared
+`cross.jsonapi.JsonInputErrors`, which makes `FieldViolation`s from the exception's JSON path, and answer through
+the same `ProblemResponse.invalidInput` as the invalid branch:
+
+```java
+@ServerExceptionMapper
+public Response mapMismatchedInput(MismatchedInputException e) {
+    return ProblemResponse.invalidInput(LOG, "JSON_UNREADABLE", JsonInputErrors.of(e));
+}
+
+@ServerExceptionMapper
+public Response mapWebApplicationException(WebApplicationException e) {
+    return JsonInputErrors.of(e)
+            .map(violations -> ProblemResponse.invalidInput(LOG, "JSON_UNREADABLE", violations))
+            .orElseGet(e::getResponse);
+}
+```
+
+- `errors` entries: `{"detail": "must be valid JSON", "pointer": "#"}`, `{"detail": "must be a single value",
+  "pointer": "#/persons"}`, and pointer `#` for a top-level array. With the Text wire type the message speaks of the
+  contract, not the Java type.
+- The event is `JSON_UNREADABLE` at WARN, with no `<OP>_RECEIVED` before it: the method never ran.
+- The second mapper unwraps the `WebApplicationException` Quarkus throws for JSON it can't tokenize. Any other
+  (a 404, a 405) keeps its own response; it must never return `null`, which Quarkus answers with 204.
+- An empty body and a JSON `null` don't fail in Jackson: they reach the method as `null` (see the null body above).
+- These mappers handle deserialization, which is not validation. Detail:
+  [Both: a body that cannot be read](https://github.com/svene/2026-12-06_tta/blob/main/docs/technologies/http-jsonapi/validation.md#both-a-body-that-cannot-be-read).
 
 ## Test
 
@@ -61,3 +113,5 @@ A `@QuarkusTest` in `app-server`, shaped like tta's `ReservationReceiverTest`:
   entry has the pointer and the detail
 - `{}` gives 400 with an entry for every field
 - an invalid request never reaches the Handler
+- invalid JSON and an object where a value belongs give a 400 problem of the same type
+- with a Text wire type, `"abc"` for a number gives `must be a number` with its pointer

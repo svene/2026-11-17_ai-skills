@@ -4,7 +4,7 @@ For an inbound technology without a reference here (gRPC, WebSocket, a scheduler
 
 1. **Is the input untrusted?** If it comes from outside the process, yes. If the application produced it, follow
    [in-process-events.md](in-process-events.md) instead.
-2. **Keep the wire type.** The technology's own message or DTO type stays in the `inbound-<tech>` module and has
+2. **Keep the wire type.** The technology's own message type or request record (the Wire type) stays in the `inbound-<tech>` module and has
    no constraints. Text stays text where users type it, and goes through `parse(String, …)`.
 3. **Separate "unprocessable" from "invalid".** Unprocessable means the Receiver cannot read the values at all
    (no payload, a broken structure). Invalid means it can read them, but `parse()` returns `Invalid`. They often
