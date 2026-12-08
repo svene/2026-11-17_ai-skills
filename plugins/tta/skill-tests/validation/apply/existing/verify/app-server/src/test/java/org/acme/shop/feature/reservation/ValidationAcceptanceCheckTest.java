@@ -24,7 +24,7 @@ class ValidationAcceptanceCheckTest {
         given().contentType("application/json").body("{\"name\": \"check-21\", \"persons\": 21}")
             .when().post("/api/reservations")
             .then().statusCode(400)
-            .body("field", contains("persons"));
+            .body("errors.pointer", contains("#/persons"));
     }
 
     @Test
