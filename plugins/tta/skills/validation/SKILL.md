@@ -51,7 +51,7 @@ Only the invalid branch differs between kinds of boundary:
 | In-process events | none: trusted data, throwing constructor | [boundaries/in-process-events.md](references/boundaries/in-process-events.md) |
 | anything else | | [boundaries/new-boundary.md](references/boundaries/new-boundary.md) |
 
-400 (not 422) is the status for invalid input on every HTTP boundary. Every boundary maps the violations through one shared class, never through code in the Receiver: core's `cross.validation.FieldViolation.of(violations)` (the path from the input's root, sorted by path, then message; the field is its last node), and on top of it `cross.htmlrender.infra.FormErrors.of` for forms. The JSON API's 400 is built by the shared `cross.jsonapi.ProblemResponse.invalidInput(LOG, "<OP>_INVALID", violations)`, which turns the paths into JSON Pointers and also logs the invalid event; every other JSON API error (a Business rule's 409) goes through `ProblemResponse` too.
+400 (not 422) is the status for invalid input on every HTTP boundary. Every boundary maps the violations through one shared class, never through code in the Receiver: core's `cross.validation.FieldViolation.of(violations)` (the path from the input's root, sorted by path, then message; the field is its last node), and on top of it `cross.htmlrender.infra.FormErrors.of` for forms. The JSON API's 400 is built by the shared `cross.jsonapi.ProblemResponse.invalidInput(LOG, "<OP>_INVALID", FieldViolation.of(invalid.violations()))`, which turns the paths into JSON Pointers and also logs the invalid event; every other JSON API error (a Business rule's 409) goes through `ProblemResponse` too.
 
 ## Inputs
 
