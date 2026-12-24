@@ -74,21 +74,25 @@ commit_all() {
 }
 
 # tta_generate [technique…]: generate $project with tta $TTA_VERSION (versions.env), always as shop / org.acme /
-# org.acme.shop / Java 21. tta makes the git repo and one commit per step.
-TTA_TECHNIQUES="kafka htmx-hono validation playwright"
+# org.acme.shop. The names are those of `./ttaw diff --add`; an HTML UI becomes --ui <name>. tta makes the git repo and
+# one commit per step.
+TTA_UIS="htmx-hono hono-in-front hono-behind jablona"
+TTA_TECHNIQUES="kafka avro validation openapi playwright"
 tta_generate() {
-  local t on flags=()
+  local on ui=none flags=()
   [ -n "${TTA_VERSION:-}" ] || { echo "setup: TTA_VERSION is not set (versions.env)" | tee -a "$log"; return 1; }
   for on in "$@"; do
-    case " $TTA_TECHNIQUES " in *" $on "*) ;; *) echo "setup: unknown Technique $on" | tee -a "$log"; return 1 ;; esac
+    case " $TTA_UIS " in *" $on "*)
+      [ "$ui" = none ] || { echo "setup: more than one HTML UI: $ui $on" | tee -a "$log"; return 1; }
+      ui=$on; continue ;;
+    esac
+    case " $TTA_TECHNIQUES " in *" $on "*) flags+=("--$on") ;; *) echo "setup: unknown Technique $on" | tee -a "$log"; return 1 ;; esac
   done
-  for t in $TTA_TECHNIQUES; do
-    case " $* " in *" $t "*) flags+=("--$t") ;; *) flags+=("--no-$t") ;; esac
-  done
+  flags=(--ui "$ui" "${flags[@]}")
   rmdir "$project" 2>/dev/null
   echo "== setup: tta $TTA_VERSION ${flags[*]}" >>"$log"
   jbang --quiet "https://github.com/svene/2026-11-29_tta-scaffolder/releases/download/v$TTA_VERSION/tta-scaffolder.jar" \
-    "$project" --non-interactive --artifact-id shop --group-id org.acme --package org.acme.shop --java 21 "${flags[@]}" >>"$log" 2>&1
+    "$project" --non-interactive --artifact-id shop --group-id org.acme --package org.acme.shop "${flags[@]}" >>"$log" 2>&1
 }
 
 # setup <case-dir>: build the project from the case's `setup` chain, the optional `fixture/` overlay and `fixture-remove` list.
@@ -105,7 +109,7 @@ setup() {
       step=${args[0]}; args=("${args[@]:1}")
       local s
       if [ "$step" = tta ]; then
-        # tta [technique…]: generate the project with the pinned tta, the listed Techniques on, the others off.
+        # tta [technique…]: generate the project with the pinned tta, the listed Techniques on; tta leaves the others off.
         tta_generate "${args[@]}" || { echo "setup step failed: tta ${args[*]} (see log)"; return 1; }
         continue
       elif [ "${step%%/*}" = common ]; then

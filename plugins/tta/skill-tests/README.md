@@ -4,6 +4,12 @@ Unit-test-like checks for the skills in `../skills/`, run on demand only (no CI)
 
 **Status:** every `apply/` case builds its Fixture project with tta (the version in `versions.env`). Most start from the acceptance scenario, `common/user-edits.sh` on a generated project: a customer slice with a JSON API, a max-20 rule in `ReservationReceiver.validate()`, a health dependency and a README section. A skill passes when it adds its Technique and keeps all of that. The skills have no `fresh/` tests: tta's own tests cover a freshly generated project. Only the self-test has any.
 
+## Prerequisites
+
+- Java 25: the generated projects support no other version.
+- JBang, git and `jq`. Some cases need more (`REQUIRES` in their `config`): Docker for Kafka, a system Node with `npm` for Playwright.
+- tta-libs 0.8.0, which the projects of tta 2.1.0 use, in the local Maven repository. It is not on Maven Central before January 2027 ([tta-libs#13](https://github.com/svene/2026-12-18_tta-libs/issues/13)); until then, clone [tta-libs](https://github.com/svene/2026-12-18_tta-libs) at `v0.8.0` and run `mvn install -DskipTests` there. Without it, every case built by tta fails.
+
 ## Running
 
 ```sh
@@ -40,10 +46,10 @@ skill-tests/
 
 | File | Meaning |
 |---|---|
-| `setup` | One step per line, `#` starts a comment. `tta [<technique>…]` generates the project with tta `$TTA_VERSION` (non-interactive, `org.acme:shop`, package `org.acme.shop`, Java 21) with exactly the Techniques named (`kafka`, `htmx-hono`, `validation`, `playwright`); tta commits each step itself. `common/<script> [args…]` runs `common/<script> <project-dir> [args…]`. `./<script> [args…]` runs an executable script of the case directory, for a user edit only this case needs. `<skill>[/<script>] [args…]` runs `skills/<skill>/scripts/<script>` (default `run.sh`); only the self-test uses it. With neither `setup` nor `fixture/`, the project is an empty directory without a git repo (fixture type `none`), for a skill that creates the project itself. |
+| `setup` | One step per line, `#` starts a comment. `tta [<technique>…]` generates the project with tta `$TTA_VERSION` (non-interactive, `org.acme:shop`, package `org.acme.shop`) with exactly the Technologies and Techniques named, by their `./ttaw diff --add` names: at most one HTML UI (`htmx-hono`, `hono-in-front`, `hono-behind`, `jablona`; passed as `--ui`), `kafka`, `avro` (turns Kafka on), `validation`, `openapi`, `playwright` (needs an HTML UI). tta commits each step itself. `common/<script> [args…]` runs `common/<script> <project-dir> [args…]`. `./<script> [args…]` runs an executable script of the case directory, for a user edit only this case needs. `<skill>[/<script>] [args…]` runs `skills/<skill>/scripts/<script>` (default `run.sh`); only the self-test uses it. With neither `setup` nor `fixture/`, the project is an empty directory without a git repo (fixture type `none`), for a skill that creates the project itself. |
 | `fixture/` | Copied over the project after `setup`, e.g. a REST resource that makes a Fixture project "existing". The project is then committed. |
 | `fixture-remove` | Paths, one per line and relative to the project, deleted after the `fixture/` overlay, e.g. to take away what a setup script added. A missing path fails the setup. `#` starts a comment. |
-| `config` | Shell variables: `MODEL` (default `sonnet`), `MAX_BUDGET_USD` (`0.50`), `MAX_TURNS` (`30`), `REQUIRES` (space-separated commands; `docker` must also be running), `TTA_VERSION` (the tta release for this case's `tta` setup lines, instead of `versions.env`'s). If a requirement is missing, the case is skipped. |
+| `config` | Shell variables: `MODEL` (default `sonnet`), `MAX_BUDGET_USD` (`0.50`), `MAX_TURNS` (`30`), `REQUIRES` (space-separated commands; `docker` must also be running), `TTA_VERSION` (the tta release for this case's `tta` setup lines, instead of `versions.env`'s; 2.0.0 or later, because the runner passes `--ui`). If a requirement is missing, the case is skipped. |
 | `verify/` | Copied into the project. Then `./mvnw verify` (or `mvn`) runs if there is a `pom.xml`, each `e2e*/` folder with a `package.json` runs `npm test` (after `npx playwright install chromium`), and `verify/check.sh` runs in the project dir if present, with `TESTS_DIR` set so it can source `common/checks.sh` (`no_commit`, `no_leftovers`, `choice`, `ran`, `unchanged`, `has`, `lacks`, `finish`). Everything must pass. |
 | `verify-fails/<name>/` | A planted violation. After verify passes, each one is copied in on its own, and verification must then **fail**. An optional `expect` file holds regexes the failing log must match, so the failure has the right cause. |
 | `prompt.md` | The headless prompt. A human pastes the same prompt in `--manual` mode. |
