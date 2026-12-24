@@ -1,5 +1,6 @@
 reservation-form
 hx-put|PUT
 void|Response
+no-store
 # A verdict for every checklist row.
-rows 17
+rows 22

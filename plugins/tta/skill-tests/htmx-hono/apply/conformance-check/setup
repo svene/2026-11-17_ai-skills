@@ -1,3 +1,5 @@
-# A project that used the technique, then drifted (fixture): the reservation form posts to a literal URL, a new
-# clear button uses hx-put on a @DELETE method, and that method returns void.
+# A project that used the technique, then drifted (drift.sh): the reservation form posts to a literal URL, a new
+# clear button uses hx-put on a @DELETE method, that method returns void, and the push channel's request lost
+# cache: "no-store", so in Firefox only one tab gets a channel.
 tta htmx-hono
+./drift.sh

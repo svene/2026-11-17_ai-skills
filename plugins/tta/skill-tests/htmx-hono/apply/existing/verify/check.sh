@@ -6,7 +6,8 @@ set -euo pipefail
 m=inbound-http-json-vm p=org/acme/shop
 choice ui htmx-hono
 has pom.xml '<module>inbound-http-json-vm</module>' "inbound-http-json-vm not in the parent's modules"
-for f in feature/reservation/ReservationActionReceiver.java feature/reservation/reservation-page.ts \
+for f in feature/reservation/ReservationActionReceiver.java feature/reservation/restaurant-page.ts \
+         feature/order/kitchen-page.ts cross/htmlrender/app/UiPage.java \
          cross/htmlrender/app/routes.ts cross/htmlrender/app/api.ts; do
   [ -f $m/src/main/java/$p/$f ] || fail "missing $m/.../$f"
 done
@@ -17,5 +18,5 @@ has README.md 'a reservation takes at most 20 persons' "the user's house rule no
 unchanged core/src/main/java/$p/feature/customer inbound-http-jsonapi/src/main/java/$p/feature/customer
 no_commit
 no_leftovers
-ran app-server ReservationUiTest HtmxAcceptanceCheckTest ReservationLimitTest CustomerReceiverTest HealthTest ArchitectureTest
+ran app-server PagesTest HtmxHonoConventionsTest UiEventsSSETest OrderUiTest ReservationUiTest HtmxAcceptanceCheckTest ReservationLimitTest CustomerReceiverTest HealthTest ArchitectureTest
 finish

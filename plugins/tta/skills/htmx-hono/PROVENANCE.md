@@ -19,9 +19,13 @@ The changes made when copying:
 - **Build:** `frontend-maven-plugin` with a pinned Node replaces the source's system Node and `watch.ts`. It runs `npm ci --ignore-scripts`, `tsc --noEmit` and esbuild inside `mvn verify`; `npm run watch` is esbuild's own `--watch`.
 - **htmx:** vendored at a versioned path (`js/htmx/4.0.2/htmx.js`).
 - **Bulma:** the source's vendored [`css/bulma/1.0.4/bulma.min.css`](https://github.com/svene/2026-09-03_hypermedia-quarkus-browser-hono/blob/5b8da7f0d12eb125fd07c5138453c7b896d09a5a/src/main/resources/META-INF/resources/css/bulma/1.0.4/bulma.min.css), byte for byte, at the same path. The source's hero header, Alpine dark-mode toggle and Material Icons are dropped; the reservation page and `#error-banner` use Bulma classes instead.
-- **Errors:** an invalid form answers 400 with its own envelope and an `errors` map, rendered by the form's template. A 5xx is never swapped; `#error-banner` shows it, tracked per element so that concurrent re-fetches cannot hide another element's failure. The source has neither.
+- **Errors:** an invalid form answers 400 problem details, which the `form-problems` extension shows at the fields; until tta 0.10.0 it was a form envelope with an `errors` map ([ADR 0005](https://github.com/svene/2026-12-06_tta/blob/main/docs/adr/0005-form-errors-are-problem-details.md)). A 5xx is never swapped; `#error-banner` shows it, tracked per element so that concurrent re-fetches cannot hide another element's failure. The source has neither.
 - **`hx-hono.ts`:** also checks that the JSON is an envelope (`route` is a string) before rendering it.
-- **Example:** tta's `reservation` page (list plus form, `ReservationActionReceiver`) replaces the person CRUD; with Kafka, an `order` page too.
+- **Example:** tta's restaurant (the pages Restaurant, Tables and Kitchen, from the `reservation` and `order` slices) replaces the person CRUD.
+- **Pages:** the Page table (`UiPage`, `pages.ts`, `page-table.ts`) with one shell for every Page URL, since tta 1.4.0. The source has one page.
+- **Version skew:** the hashed bundle name, `BundleCaching`, `BundleVersionFilter` and the comparison in `hx-hono.ts`, since 1.5.0. Not in the source.
+- **Push channel:** `UiEventsSSE` with `hx-sse` and `hx-ui-events`, since 1.2.0, replaces the source's `DevReloadSSE` and its script; dev reload is the UI event `DevReload` on it.
+- **Texts:** the Message catalogs and `infra/i18n.ts`, since 1.14.0. The source's texts are in its templates.
 - **Tests:** `ReservationUiTest` (RestAssured on the envelopes) replaces nothing in the source. The source's Playwright specs are left to the Playwright skill.
 
 Decided in [Decide the htmx + Hono skill](https://github.com/svene/2026-11-17_ai-skills/issues/13), as amended there by issues #14, #15 and #18. Restructured around tta in the tta handover.

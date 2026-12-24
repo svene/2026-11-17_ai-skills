@@ -5,15 +5,23 @@ import io.restassured.http.ContentType;
 import org.junit.jupiter.api.Test;
 
 import static io.restassured.RestAssured.given;
+import static org.hamcrest.Matchers.contains;
 import static org.hamcrest.Matchers.containsString;
 import static org.hamcrest.Matchers.emptyOrNullString;
 import static org.hamcrest.Matchers.is;
 import static org.hamcrest.Matchers.not;
 import static org.hamcrest.Matchers.notNullValue;
 
-/** Hidden check of the customer page the agent built: the envelope, the 204 + HX-Trigger, the 400 form envelope. */
+/** Hidden check of the customer page the agent built: its Page URL, the envelope, the 204 + HX-Trigger, the 400 problem details. */
 @QuarkusTest
 class CustomerUiCheckTest {
+
+	@Test
+	void pageUrlAnswersTheShell() {
+		given().accept("text/html")
+			.when().get("/customers")
+			.then().statusCode(200).contentType("text/html").body(containsString("<main id=\"app\""));
+	}
 
 	@Test
 	void pageIsAnEnvelope() {
@@ -33,9 +41,9 @@ class CustomerUiCheckTest {
 	}
 
 	@Test
-	void blankNameIs400WithTheFormEnvelope() {
+	void blankNameIs400ProblemDetailsWithAPointer() {
 		given().contentType(ContentType.URLENC).formParam("name", " ").formParam("email", "x@check.example")
 			.when().post("/customers")
-			.then().statusCode(400).body("route", notNullValue()).body("vm.errors.name", notNullValue());
+			.then().statusCode(400).contentType("application/problem+json").body("errors.pointer", contains("#/name"));
 	}
 }
