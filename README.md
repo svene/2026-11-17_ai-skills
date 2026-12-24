@@ -30,7 +30,7 @@ No skill commits; the changes are left for you to review as one diff.
 A **conformance check** means running the skill on a project that already uses its Technology or Technique. It reports where the project deviates from it. The reference is what tta generates for the project's current Choices: `./ttaw target/tta/check --choices .tta-scaffolder.properties --non-interactive`.
 
 Prerequisites:
-- Java 25 (or 21), and JBang for `./ttaw`.
+- Java 25, and JBang for `./ttaw`.
 - Linux or macOS: `./ttaw` is a POSIX shell script.
 - Docker, when the project uses Kafka, because the tests use a Dev Services broker.
 - A system Node with `npm`, for Playwright only. htmx-hono's build downloads its own Node through Maven.

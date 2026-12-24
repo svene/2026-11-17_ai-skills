@@ -4,7 +4,7 @@ set -euo pipefail
 . "$TESTS_DIR/common/checks.sh"
 
 m=inbound-http-json-vm p=org/acme/shop
-choice htmx-hono true
+choice ui htmx-hono
 has pom.xml '<module>inbound-http-json-vm</module>' "inbound-http-json-vm not in the parent's modules"
 for f in feature/reservation/ReservationActionReceiver.java feature/reservation/reservation-page.ts \
          cross/htmlrender/app/routes.ts cross/htmlrender/app/api.ts; do

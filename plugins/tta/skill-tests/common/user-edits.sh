@@ -53,9 +53,11 @@ cat >"$api/CustomerReceiver.java" <<'EOF'
 package org.acme.shop.feature.customer;
 
 import org.acme.shop.cross.jsonapi.JsonInputErrors;
-import org.acme.shop.cross.jsonapi.ProblemResponse;
-import org.acme.shop.cross.validation.FieldViolation;
+import io.github.svene.tta.http.ProblemResponse;
+import io.github.svene.tta.validation.FieldViolation;
 import com.fasterxml.jackson.databind.exc.MismatchedInputException;
+import io.quarkus.runtime.annotations.RegisterForReflection;
+import io.smallrye.common.annotation.RunOnVirtualThread;
 import jakarta.inject.Inject;
 import jakarta.ws.rs.Consumes;
 import jakarta.ws.rs.POST;
@@ -70,6 +72,7 @@ import org.jboss.resteasy.reactive.server.ServerExceptionMapper;
 import java.util.ArrayList;
 import java.util.List;
 
+@RunOnVirtualThread
 @Path("/api/customers")
 public class CustomerReceiver {
 
@@ -78,9 +81,11 @@ public class CustomerReceiver {
     @Inject
     CustomerHandler customerHandler;
 
+    @RegisterForReflection
     public record CustomerJson(String name, String email) {
     }
 
+    @RegisterForReflection
     public record RegisteredJson(int id) {
     }
 
@@ -183,7 +188,7 @@ class ReservationLimitTest {
     void accepts_20() {
         given().contentType("application/json").body("{\"name\": \"big-party\", \"persons\": 20}")
             .when().post("/api/reservations")
-            .then().statusCode(201);
+            .then().statusCode(202);
     }
 
     @Test
