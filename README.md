@@ -11,7 +11,7 @@ Invoke a skill as `/tta:<skill>`, or simply ask for what you want ("add Kafka", 
 | Skill | Adds | Once applied |
 |---|---|---|
 | `triptych` | a feature slice, or a Technology module | conformance check |
-| `kafka` | `inbound-kafka`, `outbound-kafka`, the `order` slice, a dead-letter topic | conformance check; another message |
+| `kafka` | `inbound-kafka`, `outbound-kafka`, the `order` slice's round trip, a dead-letter topic | conformance check; another message |
 | `htmx-hono` | `inbound-http-json-vm` with the `reservation` page | conformance check; a page or component |
 | `validation` | "parse, don't validate" on the domain values, an ArchUnit rule | conformance check; converts your own endpoints in stages |
 | `playwright` | `e2e-playwright/` with a spec per generated page (needs htmx-hono) | conformance check; a spec for a page or flow |
