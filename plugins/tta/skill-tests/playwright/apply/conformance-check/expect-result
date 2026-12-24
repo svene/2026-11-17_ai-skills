@@ -1,4 +1,5 @@
 reservation
 retries
+locale
 # A verdict for every checklist row.
-rows 14
+rows 17

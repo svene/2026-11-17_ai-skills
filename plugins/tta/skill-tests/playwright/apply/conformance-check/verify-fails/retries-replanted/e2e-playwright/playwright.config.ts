@@ -1,9 +1,10 @@
 import path from "node:path";
 import {defineConfig, devices} from "@playwright/test";
-import {JAR_PORT, baseURL, mode, readyURL} from "./server";
+import {baseURL, mode, port, readyURL} from "./server";
 
-// -D flags for the app under test, e.g. to switch off scheduled jobs that would change data mid-test.
-const appFlags = "";
+// -D flags for the app under test, e.g. to switch off scheduled jobs that would change data mid-test. The restaurant
+// decides a request after this delay (3 s by default): short, so the suite does not wait for it.
+const appFlags = "-Drestaurant.confirm-delay=1s";
 
 const root = path.join(__dirname, "..");
 
@@ -12,14 +13,14 @@ const webServer =
 		? {
 				command:
 					`./mvnw -B -q package -DskipTests && ` +
-					`java -Dquarkus.http.port=${JAR_PORT} ${appFlags} -jar app-server/target/quarkus-app/quarkus-run.jar`,
+					`java -Dquarkus.http.port=${port} ${appFlags} -jar app-server/target/quarkus-app/quarkus-run.jar`,
 				reuseExistingServer: false,
 			}
 		: {
 				command:
 					`./mvnw -B -q install -DskipTests && ` +
 					`./mvnw -B quarkus:dev -pl app-server -Ddebug=false -Dquarkus.console.enabled=false ` +
-					`-Dquarkus.analytics.disabled=true ${appFlags}`,
+					`-Dquarkus.analytics.disabled=true -Dquarkus.http.port=${port} ${appFlags}`,
 				reuseExistingServer: !process.env.CI,
 			};
 
@@ -30,8 +31,12 @@ export default defineConfig({
 	forbidOnly: !!process.env.CI,
 	// A flaky test is a bug in the test or the app: fix it rather than retry it.
 	retries: process.env.CI ? 2 : 0,
+	// The five tables and their guests live in the app's memory and are shared by every test: one test at a time.
+	workers: 1,
 	use: {
 		baseURL,
+		// The specs read English texts, whatever the language of the machine.
+		locale: "en-US",
 		// An action that cannot happen within 3 s points at a wrong locator, not a slow app.
 		actionTimeout: 3_000,
 		screenshot: "only-on-failure",
