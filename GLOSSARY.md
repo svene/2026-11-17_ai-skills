@@ -27,6 +27,9 @@ _Avoid_: scaffold (as a separate mode)
 
 **Technology module**: A module of a Triptych architecture project that holds the adapters for one direction (inbound or outbound) and one technology, e.g. Kafka consumers or a Postgres store. A module is added when a technology is added, never when a feature is added.
 
+**Hand-written validation**: Validation written as code in the Receiver, one `if` and message per rule, that produces no domain value. What a project has without the validation Technique, which the validation skill replaces. Defined in [tta's glossary](https://github.com/svene/2026-12-06_tta/blob/main/GLOSSARY.md#validation).
+_Avoid_: basic validation, manual validation, no validation (every project validates)
+
 **Library module**: A module `lib-<technology>` for a project's own code that several Technology modules of one Technology share, in cross slices only. Defined in [tta's glossary](https://github.com/svene/2026-12-06_tta/blob/main/GLOSSARY.md#structure).
 _Avoid_: Shared library (a released artifact such as `tta-http`, the same for every project)
 
