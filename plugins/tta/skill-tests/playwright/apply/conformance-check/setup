@@ -1,3 +1,4 @@
-# htmx-hono and Playwright from tta; then drift: the reservation spec is deleted (fixture-remove) and retries on CI is
-# planted (fixture).
+# htmx-hono and Playwright from tta; then drift: the reservation spec is deleted (fixture-remove), and drift.sh plants
+# retries on CI and drops the browser's locale.
 tta htmx-hono playwright
+./drift.sh
