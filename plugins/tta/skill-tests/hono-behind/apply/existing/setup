@@ -1,0 +1,6 @@
+# The acceptance scenario: a tta project without a UI that the user changed (a customer slice, the max-20 rule in
+# ReservationReceiver.validate(), a health dependency, which the patch adds too, a README section). It has a Compose
+# file of the user's own, which starts Quarkus alone, and serves a static price list at a fixed URL. The skill adds
+# hono-behind.
+tta
+common/user-edits.sh
