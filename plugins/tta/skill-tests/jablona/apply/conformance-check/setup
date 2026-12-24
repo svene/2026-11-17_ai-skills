@@ -1,0 +1,5 @@
+# A project that used the technique, then drifted (drift.sh) with a green build: an Action got @Produces(JSON), so the
+# browser gets a 406; the kitchen page asks a Handler itself and has a text outside the Message catalog; the Menu's
+# boost is not inherited; the push channel's request lost no-store, so in Firefox only one tab gets a channel.
+tta jablona
+./drift.sh

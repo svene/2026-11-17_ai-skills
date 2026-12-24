@@ -1,0 +1,6 @@
+# The acceptance scenario: a tta project without a UI that the user changed (a customer slice, the max-20 rule in
+# ReservationReceiver.validate(), a health dependency, a README section), and that serves a static page of the user's
+# own and watches a file in dev mode (own-page.sh). The skill adds jablona.
+tta
+common/user-edits.sh
+./own-page.sh

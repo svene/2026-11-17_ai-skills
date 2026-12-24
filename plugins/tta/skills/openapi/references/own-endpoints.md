@@ -45,6 +45,6 @@ In `inbound-http-json-vm`, for a component, form or page of the user's own. The 
   | `htmx-hono` | a path with tag `Pages`, its method in `app.PageReceiver`, its entry in `pages.ts` | the helpers of `infra/spec.ts` instead of `api.ts`: see the htmx-hono skill's [openapi.md](../../htmx-hono/references/openapi.md) |
   | `hono-in-front` | its entry in `pages.ts`; not in the spec, except in the `HX-Redirect` enum of an Action that goes there | the helpers of `infra/spec.ts` instead of `api.ts` |
   | `hono-behind` | a path in the spec with a page envelope, a record `<X>UiPage`, a method on the feature's `*UiReceiver`, its URL in `UiPageUrls`, its entry in `pages.ts` | the helpers of `infra/spec.ts` instead of `api.ts` |
-  | `jablona` | a path in the spec with a page envelope, a record `<X>UiPage`, a method on the feature's `*UiReceiver`, its constant in `UiPage` | `UiRouteName.<Route>.url()`, `actionUrl(…)` of the Contract; each `<Route>Envelope` names its template in `render()`. `UiRouteName` stays, without its `Catalog` |
+  | `jablona` | a path in the spec with a page envelope, a record `<X>UiPage`, a method on the feature's `*UiReceiver`, its constant in `UiPage` | `UiRouteName.<Route>.url()`, `actionUrl(…)` of the Contract; each `<Route>Envelope` names its template in `render()`. `UiRouteName` stays, without its `Catalog`: see the jablona skill's [openapi.md](../../jablona/references/openapi.md) |
 
   With `hono-behind` and `jablona`, a page's envelope holds only parts of its own slice; a part of another slice loads itself from the template.
