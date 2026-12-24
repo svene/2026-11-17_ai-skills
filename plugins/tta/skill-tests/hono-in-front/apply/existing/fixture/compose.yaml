@@ -1,0 +1,9 @@
+# Our demo server: `./mvnw package`, then `docker compose up`.
+services:
+  shop:
+    image: eclipse-temurin:25-jre
+    command: java -jar /app/quarkus-run.jar
+    volumes:
+      - ./app-server/target/quarkus-app:/app:ro
+    ports:
+      - "80:8080"
