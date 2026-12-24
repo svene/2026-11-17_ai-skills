@@ -1,0 +1,5 @@
+# The acceptance scenario: a tta project without a UI that the user changed (a customer slice, the max-20 rule in
+# ReservationReceiver.validate(), a health dependency, which the patch adds too, a README section), and that has a
+# Compose file of the user's own, which publishes Quarkus's port. The skill adds hono-in-front.
+tta
+common/user-edits.sh

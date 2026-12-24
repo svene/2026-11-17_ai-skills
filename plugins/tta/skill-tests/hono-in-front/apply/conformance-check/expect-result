@@ -1,0 +1,7 @@
+Produces|406
+8080|readiness
+require-localhost|host-validation
+SIGTERM
+kitchen-page
+# A verdict for every checklist row.
+rows 25

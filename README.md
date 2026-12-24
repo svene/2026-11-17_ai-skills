@@ -13,6 +13,7 @@ Invoke a skill as `/tta:<skill>`, or simply ask for what you want ("add Kafka", 
 | `triptych` | a feature slice, or a Technology module | conformance check |
 | `kafka` | `inbound-kafka`, `outbound-kafka`, the `order` slice's round trip, a dead-letter topic | conformance check; another message |
 | `htmx-hono` | `inbound-http-json-vm` with the pages Restaurant, Tables and Kitchen, a Menu and a push channel | conformance check; a page or component |
+| `hono-in-front` | `inbound-http-json-vm` with the same pages, and `ui-hono`, a Hono server in front of Quarkus that renders them; a Kubernetes example | conformance check; a page or component |
 | `validation` | "parse, don't validate" on the domain values, an ArchUnit rule | conformance check; converts your own endpoints in stages |
 | `openapi` | a hand-written OpenAPI spec per inbound HTTP module, generated Contracts, a Contract test, a breaking-change check | conformance check; puts your own endpoints into the spec |
 | `playwright` | `e2e-playwright/` with specs for the generated pages and flows (needs an HTML UI) | conformance check; a spec for a page or flow |
@@ -34,7 +35,7 @@ Prerequisites:
 - Java 25, and JBang for `./ttaw`.
 - Linux or macOS: `./ttaw` is a POSIX shell script.
 - Docker, when the project uses Kafka, because the tests use a Dev Services broker.
-- A system Node with `npm`, for Playwright only. htmx-hono's build downloads its own Node through Maven.
+- A system Node with `npm`, for Playwright only. The builds of htmx-hono and hono-in-front download their own Node through Maven; running hono-in-front's Front server outside the build needs a system Node too.
 
 Each skill's `SKILL.md` describes how to apply and check its Technology or Technique, and links to its definition in the [tta repo](https://github.com/svene/2026-12-06_tta/blob/main/docs).
 

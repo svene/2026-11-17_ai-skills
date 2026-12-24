@@ -85,7 +85,7 @@ Each component's template (`restaurant-page.ts`) sits in its `feature.<x>` packa
 
 1. **Check the precondition.** The project root must have `./ttaw` and `.tta-scaffolder.properties`. If either is missing, stop: the project was not made by the tta Scaffolder (0.6.0 or later). Tell the user to generate a project with tta and move their code into it; other projects are not supported. Nothing is changed. Windows is not supported (`ttaw` is a POSIX shell script).
 
-   Then read `.tta-scaffolder.properties`. With `ui=htmx-hono` (before tta 2.0: `htmx-hono=true`), the module is there already: to add a page or component, follow [references/add-page.md](references/add-page.md); otherwise run the conformance check ([references/conformance-check.md](references/conformance-check.md)). With another UI (`hono-in-front`, `hono-behind`, `jablona`), stop and say so: a project has one HTML UI, and tta refuses to add a second. With `ui=none`, go on.
+   Then read `.tta-scaffolder.properties`. With `ui=htmx-hono` (before tta 2.0: `htmx-hono=true`), the module is there already: to add a page or component, follow [references/add-page.md](references/add-page.md); otherwise run the conformance check ([references/conformance-check.md](references/conformance-check.md)). With `ui=hono-in-front`, use the hono-in-front skill. With another UI (`hono-behind`, `jablona`), stop and say so: a project has one HTML UI, and tta refuses to add a second. With `ui=none`, go on.
 2. **Get the reference patch.** Ask the user to commit or stash first if the working tree is not clean, so the result can be reviewed as one diff. Then:
    ```sh
    rm -rf target/tta

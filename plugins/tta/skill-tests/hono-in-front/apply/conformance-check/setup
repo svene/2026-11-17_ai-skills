@@ -1,0 +1,5 @@
+# A project that used the technique, then drifted (drift.sh) with a green build: an Action got @Produces(JSON), so the
+# browser gets a 406; Quarkus's readiness probe calls its own port; require-localhost=false is gone, so every real host
+# name gets a 400; the Front server ignores SIGTERM; the kitchen page has a text outside the Message catalog.
+tta hono-in-front
+./drift.sh
