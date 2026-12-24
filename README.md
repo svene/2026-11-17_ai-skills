@@ -14,6 +14,7 @@ Invoke a skill as `/tta:<skill>`, or simply ask for what you want ("add Kafka", 
 | `kafka` | `inbound-kafka`, `outbound-kafka`, the `order` slice's round trip, a dead-letter topic | conformance check; another message |
 | `htmx-hono` | `inbound-http-json-vm` with the pages Restaurant, Tables and Kitchen, a Menu and a push channel | conformance check; a page or component |
 | `validation` | "parse, don't validate" on the domain values, an ArchUnit rule | conformance check; converts your own endpoints in stages |
+| `openapi` | a hand-written OpenAPI spec per inbound HTTP module, generated Contracts, a Contract test, a breaking-change check | conformance check; puts your own endpoints into the spec |
 | `playwright` | `e2e-playwright/` with specs for the generated pages and flows (needs an HTML UI) | conformance check; a spec for a page or flow |
 
 Adding a Technology or Technique runs the same six steps in every skill:

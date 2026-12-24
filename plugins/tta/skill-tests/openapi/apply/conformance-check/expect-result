@@ -1,0 +1,7 @@
+OpeningHours
+NOT_WIRE_TYPES
+InvalidInput
+50
+openapi\.yml|workflow
+# A verdict for every checklist row.
+rows 17

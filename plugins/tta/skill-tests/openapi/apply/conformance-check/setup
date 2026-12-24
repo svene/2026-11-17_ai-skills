@@ -1,0 +1,5 @@
+# A project that used the technique, then drifted (drift.sh) with a green build: a new endpoint outside the spec, whose
+# record is excused in NOT_WIRE_TYPES and whose test is wrongly @InvalidInput; a maximum in OrderReceiver.validate()
+# that the spec lacks; and the breaking-change workflow is deleted.
+tta openapi
+./drift.sh

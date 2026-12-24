@@ -1,6 +1,6 @@
 # A feature slice with OpenAPI
 
-For a project with `openapi=true`. The spec is written first, the build generates one `<Tag>Contract` interface per tag, and the Receiver implements it. Each feature's Contracts go into its own feature slice, next to the Receiver ([ADR 0008](https://github.com/svene/2026-12-06_tta/blob/main/docs/adr/0008-contracts-in-their-feature-slice.md), [the generator](https://github.com/svene/2026-12-06_tta/blob/main/docs/techniques/openapi/quarkus.md#the-generator)). So a new feature changes the pom of every HTTP module that serves it.
+For a project with `openapi=true` (the [openapi skill](../../openapi/SKILL.md) adds and checks the Technique; an endpoint that exists already goes into the spec with its [own-endpoints.md](../../openapi/references/own-endpoints.md)). The spec is written first, the build generates one `<Tag>Contract` interface per tag, and the Receiver implements it. Each feature's Contracts go into its own feature slice, next to the Receiver ([ADR 0008](https://github.com/svene/2026-12-06_tta/blob/main/docs/adr/0008-contracts-in-their-feature-slice.md), [the generator](https://github.com/svene/2026-12-06_tta/blob/main/docs/techniques/openapi/quarkus.md#the-generator)). So a new feature changes the pom of every HTTP module that serves it.
 
 Do this in each such module (`inbound-http-jsonapi`, `inbound-http-json-vm`), with its `reservation` entries as the pattern:
 
