@@ -1,0 +1,7 @@
+Produces|406
+kitchen-page
+no-store
+liveness
+trusted-proxies
+# A verdict for every checklist row.
+rows 27

@@ -61,7 +61,7 @@ The rules and the background are defined in the tta repo: [the Technique](https:
 
    Then read `.tta-scaffolder.properties`:
    - `ui=jablona`: it is there already. To add a page or component, follow [references/add-page.md](references/add-page.md); otherwise run the conformance check ([references/conformance-check.md](references/conformance-check.md)).
-   - another UI (`htmx-hono`, `hono-in-front`, `hono-behind`): stop and say so; `htmx-hono` and `hono-in-front` have a skill of that name. A project has one HTML UI, and tta refuses to add a second.
+   - another UI (`htmx-hono`, `hono-in-front`, `hono-behind`): stop and say so; each has a skill of that name. A project has one HTML UI, and tta refuses to add a second.
    - `ui=none`: go on. With `scaffolder-version` before 2.0, that tta has no Jablona: stop and say so.
 2. **Get the reference patch.** Ask the user to commit or stash first if the working tree is not clean, so the result can be reviewed as one diff. Then:
    ```sh

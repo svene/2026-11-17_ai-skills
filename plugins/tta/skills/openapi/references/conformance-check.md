@@ -14,7 +14,7 @@ Walk the checklist over each `inbound-http-*` module (spec, pom, Receivers, reco
 
 For rows 5 and 7, take each operation of each spec in turn, and hold it against its Receiver method and the `validate()` or `parse()` behind it. tta's own operations are checked like the user's: a rule changed in the code since is what this row finds.
 
-With `ui=htmx-hono`, `ui=hono-in-front` or `ui=jablona`, offer the conformance check of the skill of that name as well; it covers the templates.
+With an HTML UI (any `ui=` but `none`), offer the conformance check of the skill of that name as well; it covers the templates.
 
 Done when every checklist row is marked either finding or clean.
 

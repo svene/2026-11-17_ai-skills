@@ -1,0 +1,6 @@
+# A project that used the technique, then drifted (drift.sh) with a green build: an Action got @Produces(JSON), so the
+# browser gets a 406; the kitchen page has a text outside the Message catalog; the push channel's request lost no-store,
+# so in Firefox only one tab gets a channel; the Render server has no liveness probe, so nothing restarts it when it
+# hangs; Quarkus believes the X-Forwarded-* of every client.
+tta hono-behind
+./drift.sh
