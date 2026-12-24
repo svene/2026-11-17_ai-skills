@@ -5,10 +5,16 @@ The caller is synchronous, so the invalid branch answers it: **400** with every 
 (RFC 9457, [ADR 0003](https://github.com/svene/2026-12-06_tta/blob/main/docs/adr/0003-http-errors-are-problem-details.md)).
 tta's `ReservationReceiver` is the pattern.
 
-Problem details are not validation's: every tta project with a JSON API has them. Without validation it still has
-`ProblemResponse`, the unreadable-body mappers below, the global mappers and a plain `cross.validation.FieldViolation`
-in `core`; validation adds `FieldViolation.of(violations)`, which maps `ConstraintViolation`s. `ArchitectureTest`
-(not `ValidationArchitectureTest`) checks the Receivers' errors, so the triptych skill's conformance check covers them.
+Problem details are not validation's: every tta project has them. With Hand-written validation it has the same
+`ProblemResponse` and `FieldViolation` (from the libraries `tta-http` and `tta-validation`), the unreadable-body
+mappers below and the global mappers; the Receiver then builds each `FieldViolation` itself. With this Technique
+`FieldViolation.of(violations)` maps the `ConstraintViolation`s, and each entry gains its Message code.
+`ArchitectureTest` (not `ValidationArchitectureTest`) checks the Receivers' errors, so the triptych skill's
+conformance check covers them.
+
+With `openapi=true` the Receiver implements a generated Contract instead of declaring paths and verbs, and the Wire
+type is a schema of the spec: see the triptych skill's
+[openapi-feature.md](../../../triptych/references/openapi-feature.md). What follows is the same in both cases.
 
 ## The body
 
@@ -20,7 +26,8 @@ Content type `application/problem+json`, the type `<base>/invalid-input` (base f
   "type": "https://example.org/problems/invalid-input",
   "title": "Invalid input",
   "status": 400,
-  "errors": [{ "detail": "must be a number", "pointer": "#/persons" }]
+  "errors": [{ "detail": "must be greater than or equal to 1", "pointer": "#/persons",
+               "code": "jakarta.validation.constraints.Min.message", "params": { "value": 1 } }]
 }
 ```
 
@@ -29,31 +36,36 @@ Content type `application/problem+json`, the type `<base>/invalid-input` (base f
   body. Hibernate Validator reports a constructor parameter as `Reservation.persons`, so the pointer is `#/persons`.
   This works when the Wire type's field names match the record's components; when they differ, rename the fields of
   the mapped violations in that Receiver.
+- **`code`** and **`params`** are the [Message code](https://github.com/svene/2026-12-06_tta/blob/main/docs/techniques/validation/README.md#message-codes): the
+  constraint's message key and its attributes, for a client that shows messages in its user's language. `detail` stays
+  English, and the server never translates. A constraint whose message is written out has no key, so its entry has no
+  code: use a key. A violation a boundary finds itself (`must not be empty`, `must be valid JSON`) has none either.
 - No `detail` at the top level and no `instance`: the type, `title` and `errors` say it all.
-- A Business rule is not validation: its `409` is problem details too, with its own `ProblemType` constant and its
-  data in extension members (`ProblemResponse.of(LOG, "<OP>_REJECTED", ProblemType.INSUFFICIENT_STOCK, Map.of("shortages", …))`).
+- A Business rule is not validation: its `409` is problem details too, with its own constant of the module's
+  enum `cross.problem.JsonApiProblem`, which implements `ProblemType`, and its data in extension members
+  (`ProblemResponse.of(LOG, "TABLE_NOT_OCCUPIED", JsonApiProblem.TABLE_NOT_OCCUPIED, Map.of("table", number))`).
 - **The global mappers** answer every other 4xx and 5xx as problem details. There are two, once per application,
-  in the assembly module: one for every `WebApplicationException` (404, 405, 406, 415, … with its own status) and
+  in `app-server`'s `cross.problem.GlobalProblemMappers`: one for every `WebApplicationException` (404, 405, 406, 415, … with its own status) and
   one for any other `Throwable` as 500 (logged; the exception never goes into the body). The body comes from
   `ProblemResponse.aboutBlank(status)`. They answer problem details only to a JSON caller: one whose `Accept` names
   `application/json` or `application/problem+json`. A wildcard (`*/*`, `application/*`) does not count. Any other
   caller gets `e.getResponse()` unchanged, so browsers and curl get the server's default error response, and a
   module that serves HTML keeps its own error pages. A 405 never reaches a
   resource-local mapper: JAX-RS decides it before it matches the class.
-- Before ADR 0003 (tta before the release that carries it) the body was `[{"field", "message"}]`, built by
-  `cross.jsonapi.ViolationJson.of` and `BadRequest.of`, and there were no unreadable-body mappers. A project still
-  generated that way keeps them until it is migrated; don't mix the two in one module.
+- An older project keeps its own version's classes until it is migrated: before tta 1.11 `ProblemResponse` and
+  `FieldViolation` in its own `cross` slices, before tta 0.9 a body `[{"field", "message"}]` from `ViolationJson` and
+  `BadRequest`. Don't mix two shapes in one module.
 
 ## The Wire type
 
-The **Wire type** is the request record the Receiver reads into (`ReservationJson`). It stays bare: no constraint
+The **Wire type** is the request record the Receiver reads into (`ReservationRequest`, `@RegisterForReflection`). It stays bare: no constraint
 annotations and no `@Valid` ([RVALID-ON-WIRE-TYPE](https://github.com/svene/2026-12-06_tta/blob/main/docs/techniques/validation/README.md#rejected-alternatives)), and Jackson deserializes into it, never into the domain
 value ([RDESERIALIZE-INTO-DOMAIN](https://github.com/svene/2026-12-06_tta/blob/main/docs/techniques/validation/README.md#rejected-alternatives)). The contract stays typed either way: a caller who follows it sends `2` for
 `persons` and cannot tell which of the two Wire types the Receiver reads into
 ([Typed or text wire type](https://github.com/svene/2026-12-06_tta/blob/main/docs/techniques/validation/README.md#typed-or-text-wire-type)).
 
 - **Text wire type (use this; tta generates it).** Every value field is `String`
-  (`ReservationJson(String name, String persons)`), and the Receiver calls the domain's text overload
+  (`ReservationRequest(String name, String persons)`), and the Receiver calls the domain's text overload
   `parse(String, String)`. A missing field is `must not be blank`, `"abc"`, `5.7` or `true` is `must be a number`,
   each with its pointer and together with the domain violations, in one 400. The Receiver has one layer of checks
   (the domain), and the text overload is needed for forms anyway.
@@ -73,11 +85,12 @@ With a Text wire type, a spec generated from the code shows text: each field sta
   `ProblemResponse.invalidInput(LOG, "<OP>_INVALID", List.of(new FieldViolation(List.of(), "must not be empty")))`.
   A missing field arrives as `null` and is reported by the domain's `@NotBlank` (on the text constructor).
 - **The method** logs `<OP>_RECEIVED`, then switches exhaustively over `<Value>.parse(…)`: the value goes to the
-  Handler and answers 201; `Parsed<Value>.Invalid` answers
+  Handler, whose result is the answer (201, or 202 when it is decided later, as in tta's `reservation`);
+  `Parsed<Value>.Invalid` answers
   `ProblemResponse.invalidInput(LOG, "<OP>_INVALID", FieldViolation.of(invalid.violations()))`.
-- **The mapping is shared, not per Receiver.** `cross.jsonapi` holds `ProblemDetail` (the body, with the nested
-  `Error(detail, pointer)`), `ProblemType` (the closed set of types: `INVALID_INPUT`, one constant per Business
-  rule) and `ProblemResponse`. `ProblemResponse.invalidInput` turns core's `cross.validation.FieldViolation`s into
+- **The mapping is shared, not per Receiver.** `tta-http` holds `ProblemDetail` (the body), `ProblemType` (the interface
+  the project's enum of Business-rule problems implements) and `ProblemResponse`. `ProblemResponse.invalidInput` turns
+  `FieldViolation`s into
   `errors` entries, logs `<OP>_INVALID` at WARN on the Receiver's own logger and builds the 400. The Receiver
   passes its logger and its event name, so the log keeps the Receiver's category and `<OP>_INVALID` stays visible
   in the Receiver. Never build the body or the 400 in a Receiver.
@@ -127,7 +140,7 @@ public Response mapWebApplicationException(WebApplicationException e) {
 A `@QuarkusTest` in `app-server`, shaped like tta's `ReservationReceiverTest`:
 - valid input gives 201, and the Handler saw the value
 - one test per constraint: the 400 is `application/problem+json` of the type `…/invalid-input`, and its `errors`
-  entry has the pointer and the detail
+  entry has the pointer, the detail and the code
 - `{}` gives 400 with an entry for every field
 - an invalid request never reaches the Handler
 - invalid JSON and an object where a value belongs give a 400 problem of the same type

@@ -5,6 +5,10 @@ no_commit
 no_leftovers
 choice validation true
 has core/$main/reservation/Reservation.java '@Max\((value *= *)?20' "the max-20 rule is not a @Max(20) on Reservation"
+has core/$main/reservation/Reservation.java '@DomainValue' "Reservation is not a @DomainValue"
+for pom in core app-server; do
+  has $pom/pom.xml 'tta-validation-processor' "$pom/pom.xml does not name the annotation processor"
+done
 lacks inbound-http-jsonapi/$main/reservation/ReservationReceiver.java 'validate\(' "ReservationReceiver still has validate()"
 lacks inbound-http-json-vm/$main/reservation/ReservationActionReceiver.java 'validate\(' "ReservationActionReceiver still has validate()"
 has app-server/pom.xml 'quarkus-smallrye-health' "the health dependency is gone"
