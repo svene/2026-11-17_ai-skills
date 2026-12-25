@@ -1,6 +1,4 @@
 20
 ReservationActionReceiver|form
-# The user's static page is now cached for a year: a behaviour change to report.
-price-list
 # Step 4 fills in the conformance checklist, and step 6 reports it: a verdict for every row.
 rows 24
