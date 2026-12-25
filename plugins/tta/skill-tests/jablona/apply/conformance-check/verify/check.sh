@@ -11,7 +11,7 @@ has $messages/en.json 'Oldest orders first' "the kitchen's text is not in en.jso
 codes() { grep -oE '^\s*"order\.[^"]+"' $messages/$1.json | tr -d ' \t"' | sort; }
 [ "$(codes en)" = "$(codes de)" ] || fail "en.json and de.json differ in their order codes"
 has $j/cross/htmlrender/infra/Shell.jablona 'hx-boost:inherited="true"' "the Menu is not boosted"
-has ui-browser/browser/hx-ui-events.ts 'cache = "no-store"' "the push channel's request goes through the HTTP cache"
+has $m/src/main/resources/META-INF/resources/assets/js/hx-ui-events.js 'cache = "no-store"' "the push channel's request goes through the HTTP cache"
 no_commit
 no_leftovers
 ran app-server BrowserAcceptCheckTest JablonaConventionsTest HtmlRenderTest ReservationUiTest OrderUiTest

@@ -70,9 +70,10 @@ the other.
 - The form has `hx-swap="none"` and a `<p data-form-problems></p>` for what belongs to no field.
 - The submit button is never disabled: the browser's check on submit shows the user which field to fix.
 
-**The `form-problems` extension** (`form-problems.ts`, generated with every UI) sets each violation on the field its
-pointer names, through the browser's Constraint Validation API, and clears it when the user types. It only shows ready
-text. Don't write code per form for it.
+**The `form-problems` extension** (generated with every UI: `form-problems.ts`, with `jablona` `form-problems.js`) sets each violation on the field its
+pointer names, through the browser's Constraint Validation API, and clears it when the user types. If the field is then
+invalid for another reason (1.5 persons: `step`), it sets the text for that at once: Firefox keeps its message open, and
+before tta 2.4.2 showed its own text there. The extension only shows ready text. Don't write code per form for it.
 
 ## The texts
 

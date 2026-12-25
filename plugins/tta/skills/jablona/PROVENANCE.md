@@ -7,6 +7,8 @@ No Source repo: the Technique was designed in the tta repo ([ADR 0013](https://g
 Written for tta 2.1.0 ([tta#8](https://github.com/svene/2026-12-06_tta/issues/8), section 9). From generated projects, not from the docs:
 - which rows no test covers: deviations were planted in a generated project, and the build stayed green;
 - the `406` for an Action with `@Produces(APPLICATION_JSON)`, seen on the packaged app;
-- the two asset versions that fail `HtmlRenderTest` without `clean`.
+- the two asset versions that fail `HtmlRenderTest` without `clean` (before 2.4, with `ui-browser`).
+
+Updated for tta 2.4.2 (the scaffolder's PR #138, issues #139 and #140) from its templates and a generated project.
 
 `references/add-page.md` and `references/openapi.md` were written by comparing generated projects; no skill test covers them.
