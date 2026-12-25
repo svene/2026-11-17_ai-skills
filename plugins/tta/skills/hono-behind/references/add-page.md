@@ -11,9 +11,8 @@ With `openapi=true`, read [openapi.md](openapi.md#a-new-page) first.
 - **Step 9, templates.** They run on the Render server, once per request:
   - nothing of the browser (`document`, `window`, `navigator`), and nothing but the view model: no `fetch`, no file, no clock;
   - `t`, `formatNumber` and `formatDate` only inside the template function, never in a constant of the module: outside a request they throw;
-  - never `raw()` on view model data: unescaped, it is an injection for every user;
-  - a part of another slice loads itself: `<div hx-get="${nameUrl("<Y>List")}" hx-trigger="load" hx-swap="outerHTML"></div>`, without an import from that slice.
-- **Step 10, wire.** `routes.ts` and `api.ts` in `cross.htmlrender.app`. There is no shell in this module; `ui-hono/src/pages.ts` needs no edit.
+  - never `raw()` on view model data: unescaped, it is an injection for every user.
+- **Step 10, wire.** As described. There is no shell in this module; `ui-hono/src/pages.ts` needs no edit.
 - **Step 11, test.** `<X>UiTest` as described; it asks for no HTML, so it gets the JSON, and needs no Render server. Add the Page URL, as its page envelope (`page` and `parts[0].route`), and send each Action once with `Accept: text/html`, as htmx does (with `openapi=true`: `text/html, application/problem+json`). There is no `PagesTest`. In the Quarkus tests a stub stands for the Render server, so the HTML of a template shows only in `ui-hono`: a template with logic worth a unit test gets a `node:test` in `ui-hono/test/`, which calls `useCatalogs(catalogs, () => ({language: "en", formatTag: "en"}))` first, with the `catalogs` of `test/catalogs.ts`.
 - **Step 12, verify.** The conventions test is `HonoBehindConventionsTest`. `tsc` runs in both modules: an error about the Page table shows in `ui-hono`. Then open the page once with both servers running: a template that throws is a `500` that no test finds.
 

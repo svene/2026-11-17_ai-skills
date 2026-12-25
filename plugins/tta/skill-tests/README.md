@@ -8,7 +8,7 @@ Unit-test-like checks for the skills in `../skills/`, run on demand only (no CI)
 
 - Java 25: the generated projects support no other version.
 - JBang, git and `jq`. Some cases need more (`REQUIRES` in their `config`): Docker for Kafka, a system Node with `npm` for Playwright.
-- tta-libs 0.8.0, which the projects of tta 2.2.0 use, in the local Maven repository. It is not on Maven Central before January 2027 ([tta-libs#13](https://github.com/svene/2026-12-18_tta-libs/issues/13)); until then, clone [tta-libs](https://github.com/svene/2026-12-18_tta-libs) at `v0.8.0` and run `mvn install -DskipTests` there. Without it, every case built by tta fails.
+- tta-libs 0.8.0, which the projects of tta 2.3.0 use, in the local Maven repository. It is not on Maven Central before January 2027 ([tta-libs#13](https://github.com/svene/2026-12-18_tta-libs/issues/13)); until then, clone [tta-libs](https://github.com/svene/2026-12-18_tta-libs) at `v0.8.0` and run `mvn install -DskipTests` there. Without it, every case built by tta fails.
 
 ## Running
 

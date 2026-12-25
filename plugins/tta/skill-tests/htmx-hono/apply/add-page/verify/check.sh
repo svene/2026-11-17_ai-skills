@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# The customer page follows the technique (Page table, route enum, routes.ts entry, API client, a UiRouteSource, no
+# The customer page follows the technique (Page table, route enum, a route table of its own that routes.ts joins, API client, a UiRouteSource, no
 # literal mutation URL, texts in every language, a list that catches up, a link to its Page URL from the restaurant
 # page), the reservation pages still work, the JSON API
 # and the user's other edits are untouched, the hidden check and a customer UI test of the agent's own ran,
@@ -8,11 +8,12 @@ set -euo pipefail
 . "$TESTS_DIR/common/checks.sh"
 
 m=inbound-http-json-vm p=org/acme/shop
-h=$m/src/main/java/$p/cross/htmlrender/app
+h=$m/src/main/java/$p/cross/htmlrender/app r=$m/src/main/java/$p/routes.ts
 has $h/UiRouteName.java '^    CustomerPage,?$' "CustomerPage not in UiRouteName"
 has $h/UiPage.java '"/customers", *"customer\.' "no page /customers with a Message code as its title in UiPage"
-has $h/routes.ts '^\s*CustomerPage:' "CustomerPage not in routes.ts"
-has $h/routes.ts 'satisfies Record<UiRouteName, RouteDefinition>' "routes.ts lost satisfies"
+has $m/src/main/java/$p/feature/customer/customer-routes.ts '^\s*CustomerPage:' "CustomerPage not in customer-routes.ts"
+has $r '\.\.\.customerRoutes' "routes.ts does not join customerRoutes"
+has $r 'satisfies Record<UiRouteName, RouteDefinition>' "routes.ts lost satisfies"
 has $h/api.ts 'new CustomerActionReceiverClient\(' "no CustomerActionReceiverClient in api.ts"
 grep -qs 'implements UiRouteSource' $m/src/main/java/$p/feature/customer/*.java || fail "no customer UiRouteSource"
 ! grep -rnE 'hx-(post|put|patch|delete)="[^$]' $m/src/main/java || fail "literal mutation URL"

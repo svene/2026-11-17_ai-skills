@@ -11,6 +11,6 @@ With `openapi=true`, read [openapi.md](openapi.md#a-new-page) first.
   - nothing of the browser (`document`, `window`, `navigator`);
   - `t`, `formatNumber` and `formatDate` only inside the template function, never in a constant of the module: outside a request they throw;
   - never `raw()` on view model data: unescaped, it is an injection for every user.
-- **Step 10, wire.** `routes.ts` and `api.ts` in `cross.htmlrender.app`. There is no shell in this module; `ui-hono/src/pages.ts` needs no edit.
+- **Step 10, wire.** As described. There is no shell in this module; `ui-hono/src/pages.ts` needs no edit.
 - **Step 11, test.** `<X>UiTest` as described, against Quarkus. In it, send each Action once with `Accept: text/html`, as htmx does (with `openapi=true`: `text/html, application/problem+json`). There is no `PagesTest`: `ui-hono/test/server.test.ts` runs over every entry of the Page table. A template with logic worth a unit test gets a `node:test` in `ui-hono/test/`, which calls `useCatalogs(catalogs, () => ({language: "en", formatTag: "en"}))` first, with the `catalogs` of `test/catalogs.ts`.
 - **Step 12, verify.** The conventions test is `HonoInFrontConventionsTest`. `tsc` runs in both modules: an error about the Page table shows in `ui-hono`.

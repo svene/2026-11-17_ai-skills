@@ -25,7 +25,7 @@ For a project with `openapi=true` and `ui=htmx-hono`. The wire stays the same; t
 - **Page**: its method in `app.PageReceiver` (`return shell();`) and its entry in `pages.ts`, `"/<x>": {title: "<x>.page.title", routes: [{name: "<X>Page"}]}`. The type check fails without the entry, the compiler without the method. For a new default page, make its entry the first and change `DEFAULT_PAGE` in `PageReceiver`; `PagesTest` compares them.
 - **Step 8, generate**: types and Contracts are generated in `generate-sources`, before Java compiles, so the type check fails first. Finish the browser side, then build.
 - **Step 9, templates**: `VmOf<"<Route>">` for the VM, `hx-post="${action.post("/<x>")}"`, `name="${field("post", "/<x>", "name")}"`, `nameUrl("<Route>", {id})`, `<a href="${pageUrl("/<x>")}">`. The attribute's verb and the helper's must agree.
-- **Step 10, wire**: `routes.ts` only; there is no `api.ts`.
+- **Step 10, wire**: the slice's `<x>-routes.ts` and `routes.ts` only; there is no `api.ts`. The route table ends in `satisfies {[R in UiRouteName]?: RouteDefinition & {render: (vm: VmOf<R>) => unknown}}`, which checks each template against its view model; a route of one entity has `url: (id: number) => nameUrl("<RouteName>", {id})`.
 - **Step 11, test**: every documented response needs a test that produces it, or `ContractCoverageTest` fails; a test that sends what the spec forbids is `@InvalidInput`.
 
 ## The checklist
@@ -34,7 +34,7 @@ These rows of the table in step 4 of [SKILL.md](../SKILL.md) read differently ([
 
 | # | Check | Severity | Build |
 |---|---|---|---|
-| 1 | `routes` in `routes.ts` lacks `satisfies Record<UiRouteName, RouteDefinition>`, with `UiRouteName` from `infra/spec.ts` | major | yes |
+| 1 | `routes` in `routes.ts` (in the root package; before tta 2.3 in `cross.htmlrender.app`) lacks `satisfies Record<UiRouteName, RouteDefinition>`, with `UiRouteName` from `infra/spec.ts` | major | yes |
 | 2 | a hand-written TypeScript type for a view model, instead of `VmOf<…>` or a schema from `api.d.ts` | major | part: a type named `*VM`; by hand: a view-model type with another name |
 | 3 | a literal URL in a mutation attribute instead of an `action.<verb>(…)` call | major | yes |
 | 4 | an `hx-<verb>` attribute whose helper is `action.<other verb>` | major | yes |

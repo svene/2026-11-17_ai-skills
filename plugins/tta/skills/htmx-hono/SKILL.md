@@ -38,7 +38,7 @@ This section describes a project without OpenAPI. With `openapi=true` the spec r
 
 **Texts.** No text in a template, a view model or the shell: templates call `t("<slice>.<component>.<element>", params)` from `infra/i18n.ts`, and `formatNumber`/`formatDate` for a bare value. English is in `src/main/messages/en.json`, each other language in a file beside it. The build generates `message-codes.ts`, so an unknown code breaks `mvn verify`. Codes the server sends (violations, a Business rule's problem type) are translated in the browser too, through `translate`; `form-problems` only shows the ready text ([i18n](https://github.com/svene/2026-12-06_tta/blob/main/docs/techniques/i18n/README.md)).
 
-**The browser side**, in `cross.htmlrender.infra` (the machinery) and `cross.htmlrender.app` (this app's routes, pages, API clients and enums):
+**The browser side**, in `cross.htmlrender.infra` (the machinery) and `cross.htmlrender.app` (this app's pages, API clients and enums). `main.ts` and `routes.ts` lie in the root package, outside the slices, because they join all features; no slice imports them (before tta 2.3 both are in `cross.htmlrender.app`):
 
 | File | Role |
 |---|---|
@@ -47,7 +47,8 @@ This section describes a project without OpenAPI. With `openapi=true` the spec r
 | `form-problems.ts` | shows a form's problem details at its fields, the rest in `[data-form-problems]` |
 | `hx-ui-events.ts` | the push channel's messages as UI events, `ChannelOpened`, the retry of the first connect, dev reload |
 | `page-table.ts`, `pages.ts` | the Menu, the page of the URL and its title; `pages = uiPages satisfies Record<UiPage, PageEntry>` |
-| `routes.ts` | `routes = {…} satisfies Record<UiRouteName, RouteDefinition>` |
+| `routes.ts` | joins the slices' route tables: `routes = {...reservationRoutes, ...orderRoutes} satisfies Record<UiRouteName, RouteDefinition>` |
+| `feature/<x>/<x>-routes.ts` | the slice's route table, `<x>Routes`: the URL and the template of each of its routes (since 2.3) |
 | `render.ts` | the only place that calls `String(...)` on a template result |
 | `attrs.ts` | `attrs(constraints, messages?)`, which spreads Field constraints onto an input |
 | `i18n.ts` | `t`, `translate`, `formatNumber`, `formatDate`, the user's language and its Message catalog |
@@ -99,7 +100,7 @@ Each component's template (`restaurant-page.ts`) sits in its `feature.<x>` packa
    - **Copy vendored and generated files from `target/tta/render`**, never from the patch text: `package-lock.json`, `js/htmx/4.0.2/htmx.js`, `js/htmx/4.0.2/ext/hx-sse.js`, `css/bulma/1.0.4/bulma.min.css`. Compare them byte for byte afterwards.
    - Watch the shared files the user may have edited: the parent `pom.xml` (the module), `app-server/pom.xml` (the dependency; keep the user's, such as a health extension), `application.properties` (`ui-events.heartbeat`), `ArchitectureTest` (the rule `json_vm_answers_errors_through_problem_response`; keep the user's rules), `.gitignore` (`node/`, `node_modules/`, `generated/`), `README.md` (the Architecture links and the section on messages and languages; keep the user's sections).
    - **The user's own URLs.** `/` now redirects to `/restaurant`, and the pages take `/restaurant`, `/tables` and `/kitchen`, the Actions `/reservations` and `/tables/{number}/…`. If the user's project serves something at one of them (an `index.html` of its own at `/`, say), ask which wins, and report it.
-   - **A renamed or deleted slice** the patch builds on (`reservation`, `order`): the page's Receivers call that slice's Handler. Apply them against the renamed Handler; for a deleted slice, leave its page out, remove its names from `UiPage`, `UiRouteName`, `UiEventName`, `routes.ts` and `api.ts` and its codes from every file in `src/main/messages/`, remove what embeds its components (the occupied tables load the `order` slice's `TableOrders`), and say so. The first `UiPage` constant left is the default page: pick it with the user.
+   - **A renamed or deleted slice** the patch builds on (`reservation`, `order`): the page's Receivers call that slice's Handler. Apply them against the renamed Handler; for a deleted slice, leave its page and its `<x>-routes.ts` out, remove its names from `UiPage`, `UiRouteName`, `UiEventName` and `api.ts`, its route table from `routes.ts` and its codes from every file in `src/main/messages/`, remove what embeds its components (the occupied tables load the `order` slice's `TableOrders`), and say so. The first `UiPage` constant left is the default page: pick it with the user.
    - **User rules on the JSON API.** Without the validation Technique, `ReservationActionReceiver` has its own demo `validate()`, a copy of tta's original rules. If the user added a rule to `ReservationReceiver.validate()` (for example at most 20 persons), the form would not enforce it. Add the same rule to the form's `validate()`, and the matching attribute to the constraints in `ReservationFormVM` (`"max", "20"`), so the browser blocks it too; `ReservationUiTest.formRouteAnswersTheFieldConstraints` compares the whole map and gets the attribute as well. With `openapi=true`, state it in the form's schema in the spec too (`maximum: 20`). Suggest the validation skill, which puts such rules on the domain value once. With validation present, the form parses through `Reservation.parse()`, its constraints and codes are read from `Reservation`, and nothing needs copying.
    - **Test data** in `ReservationUiTest` that clashes with a user rule (for example 42 persons against a maximum of 20): change it to a value valid under the user's rule. Do not weaken the rule.
    - **The user's own slices** get no page from the patch. Offer them afterwards through [references/add-page.md](references/add-page.md).
@@ -112,7 +113,7 @@ Each component's template (`restaurant-page.ts`) sits in its `feature.<x>` packa
 
    | # | Check | Severity | Build (tta ≥ 0.7) |
    |---|---|---|---|
-   | 1 | `routes` in `routes.ts` lacks `satisfies Record<UiRouteName, RouteDefinition>` | major | yes |
+   | 1 | `routes` in `routes.ts` (in the root package; before tta 2.3 in `cross.htmlrender.app`) lacks `satisfies Record<UiRouteName, RouteDefinition>` | major | yes |
    | 2 | a hand-written VM type in TS: a `type`/`interface` for a view model outside `generated/types/` | major | part: a type named `*VM`; by hand: a view-model type with another name |
    | 3 | a literal URL in a mutation attribute: an `hx-post`, `hx-put`, `hx-patch` or `hx-delete` value that is not a call on an API client from `api.ts` (`${<x>Api.…()}`) | major | yes |
    | 4 | an `hx-*` verb that differs from the HTTP annotation of the Java method its URL comes from (`hx-post` on a `@PUT` method). Match each mutation attribute to its `*ActionReceiver` method through the client call | major | yes |
