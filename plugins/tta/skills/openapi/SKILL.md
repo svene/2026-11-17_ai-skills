@@ -75,7 +75,7 @@ The rules and the background are defined in the tta repo: [the Technique](https:
    | 4 | an operation without an `operationId`, or without exactly one tag that names its feature (`<X>`; view models `<X>Ui`, `<X>Action`, `Pages`) | minor | — |
    | 5 | a response the Receiver can give that the spec does not document: go through each Receiver's returns and `@ServerExceptionMapper`s | major | part: a response some test produces (`ContractCoverageTest`); by hand: the others |
    | 6 | a documented response that no test produces | major | yes (`ContractCoverageTest`) |
-   | 7 | a constraint in the spec (`required`, `minLength`, `minimum`, `maximum`, `pattern`, `enum`) that differs from what `parse()` or `validate()` checks, either way. tta 2.1.0 itself generates such a gap in the JSON API's spec: `name` and `item` lack `pattern: '\S'`, though a blank text is a `400` | major | part: `required` (`RequiredFieldsTest`); by hand: the rest |
+   | 7 | a constraint in the spec (`required`, `minLength`, `minimum`, `maximum`, `pattern`, `enum`) that differs from what `parse()` or `validate()` checks, either way | major | part: `required` (`RequiredFieldsTest`); by hand: the rest |
    | 8 | errors: a `400` that is not `InvalidInput` (whose schema requires `errors`); a Business rule's `409` without a schema of its own over `ProblemDetail`; `405`, `406`, `415` or `500` repeated per operation instead of once in `info.description` | minor | — |
    | 9 | a request body schema without an `example` | minor | yes (`RequiredFieldsTest`) |
    | 10 | generator settings that differ from the reference: models, stubs or validation annotations generated, `apiPackage` at plugin level, no `returnResponse`; or Contracts committed or edited | major | — |
