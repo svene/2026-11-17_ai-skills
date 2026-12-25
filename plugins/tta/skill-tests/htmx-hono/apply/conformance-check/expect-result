@@ -1,5 +1,5 @@
 reservation-form
-hx-put|PUT
+hx-put|PUT|hx-delete
 void|Response
 no-store
 # A verdict for every checklist row.
