@@ -18,7 +18,7 @@ Run `./mvnw verify`, then walk the checklist. Every row is either a finding or c
 | `QuarkusConventionsTest` failures, one finding per module | major |
 | `@Disabled` on an architecture test, or `archRule.failOnEmptyShould` not `true` | major |
 | a Handler injecting or calling a Handler in a `feature` slice (a Handler in a `cross` slice is allowed) | major |
-| a module that does not fit `core` / `inbound-<tech>` / `outbound-<tech>` / `lib-<tech>` / `app-server`, or one technology spread over two modules. Not findings: the UI's `ui-hono` or `ui-browser`, and `external-*` and `e2e-*` modules, which are not part of the system | major |
+| a module that does not fit `core` / `inbound-<tech>` / `outbound-<tech>` / `lib-<tech>` / `app-server`, or one technology spread over two modules. Not findings: the UI's `ui-hono` (or, with `jablona` before tta 2.4, `ui-browser`), and `external-*` and `e2e-*` modules, which are not part of the system | major |
 | a [Library module](https://github.com/svene/2026-12-06_tta/blob/main/docs/adr/0007-library-modules.md) (`lib-<tech>`) with a class outside `cross`, with a Receiver, SPI, Handler or Service, or that uses an adapter module or an SPI. `ArchitectureTest`'s three `library_modules_*` rules check it; by hand when they are missing | major |
 | a Library module that serves more than one technology, or that only one module uses | minor |
 | a cross slice that uses a feature slice, or slices that form a cycle. `ArchitectureTest` checks both; by hand when its `TriptychArchitecture` lacks the rules | major |

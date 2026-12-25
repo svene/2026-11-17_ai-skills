@@ -26,5 +26,5 @@ edit(java / "feature/order/KitchenPage.jablona",
 
 edit(java / "cross/htmlrender/infra/Shell.jablona", ('hx-boost:inherited="true">', 'hx-boost="true">'))
 
-edit(root / "ui-browser/browser/hx-ui-events.ts",
+edit(root / "inbound-http-json-vm/src/main/resources/META-INF/resources/assets/js/hx-ui-events.js",
      ('ctx.request.cache = "no-store"; // hx-sse reconnects with the same request\n', "\n"))

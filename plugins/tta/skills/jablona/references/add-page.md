@@ -1,6 +1,6 @@
 # Add a page or component
 
-For a tta project with `ui=jablona`. The work is all in `inbound-http-json-vm`, and its steps are those of the htmx-hono skill's [add-page.md](../../htmx-hono/references/add-page.md): follow it step by step, with the changes below. `cross.htmlrender.infra` and `ui-browser` do not change; a step that seems to need code there is a sign that something belongs in the feature slice.
+For a tta project with `ui=jablona`. The work is all in `inbound-http-json-vm`, and its steps are those of the htmx-hono skill's [add-page.md](../../htmx-hono/references/add-page.md): follow it step by step, with the changes below. `cross.htmlrender.infra` and the scripts in `assets/js/` do not change; a step that seems to need code there is a sign that something belongs in the feature slice.
 
 With `openapi=true`, read [openapi.md](openapi.md#a-new-page) first.
 
