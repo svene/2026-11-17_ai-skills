@@ -31,7 +31,7 @@ These rows of the table in step 4 of [SKILL.md](../SKILL.md) read differently. T
 
 | # | Check | Severity | Build |
 |---|---|---|---|
-| 1 | `pages` in `app/pages.ts` lacks `satisfies {[N in PageName]: PageEntry<N>} & Record<Exclude<RedirectTarget, PagePath>, never>`, or `routes` in `routes.ts` lacks `satisfies Record<UiRouteName, RouteDefinition>`, with the types from `infra/spec.ts` | major | yes |
+| 1 | `pages` in `app/pages.ts` lacks `satisfies {[N in PageName]: PageEntry<N>} & Record<Exclude<RedirectTarget, PagePath>, never>`, or `routes` in `routes.ts` (in the root package; before tta 2.3 in `cross.htmlrender.app`) lacks `satisfies Record<UiRouteName, RouteDefinition>`, with the types from `infra/spec.ts` | major | yes |
 | 2 | a hand-written TypeScript type for a view model, instead of `VmOf<…>` or a schema from `api.d.ts` | major | part: a type named `*VM`; by hand: a view-model type with another name |
 | 3 | a literal URL in a mutation attribute instead of an `action.<verb>(…)` call | major | yes |
 | 4 | an `hx-<verb>` attribute whose helper is `action.<other verb>` | major | yes |

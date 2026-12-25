@@ -12,7 +12,7 @@ From [svene/2026-09-03_hypermedia-quarkus-browser-hono](https://github.com/svene
 
 The changes made when copying:
 
-- **Layout:** one Technology module `inbound-http-json-vm` instead of one `inbound/web` package. Shared code goes in `cross.htmlrender` and `cross.devreload`, and each component (VM, Receiver, template) in `feature.<x>`. `cross.htmlrender.app` holds what a new page edits (`api.ts`, `routes.ts`, the enums), `cross.htmlrender.infra` the rest.
+- **Layout:** one Technology module `inbound-http-json-vm` instead of one `inbound/web` package. Shared code goes in `cross.htmlrender` and `cross.devreload`, and each component (VM, Receiver, template) in `feature.<x>`. `cross.htmlrender.app` holds what a new page edits (`api.ts`, the enums), `cross.htmlrender.infra` the rest. Since tta 2.3, each feature has its own route table and `routes.ts` joins them outside the slices.
 - **Names:** `UiRouteName` / `UiEventName` replace the per-feature `JTSPerson*` enums; `HtmxHeaders` replaces `HTMXConsts`; view models are `*VM` records.
 - **Dispatch:** `UiRouteReceiver` and the `UiRouteSource` interface replace the single `PersonUIResource`, so each feature contributes its routes. A route served twice or not at all fails the boot.
 - **Mutation URLs:** the typescript-generator JAX-RS client (`web-api.ts`, wrapped by `api.ts`) replaces the source's `HonoWebApiSharedConsts` and its gmavenplus generation step, following [#17](https://github.com/svene/2026-11-17_ai-skills/issues/17) and its branch `research/typescript-generator-jaxrs`; gmavenplus is dropped ([#18](https://github.com/svene/2026-11-17_ai-skills/issues/18)).

@@ -8,6 +8,4 @@ Written for tta 2.1.0 ([tta#8](https://github.com/svene/2026-12-06_tta/issues/8)
 - rows no test covers: deviations for rows 5, 9, 11, 14, 15, 18, 21, 22, 23 and 26 were planted, and the build stayed green;
 - on the packaged app: the `406` for an Action with `@Produces(APPLICATION_JSON)`, and what works without the Render server.
 
-One open Scaffolder issue touches this skill: [tta-scaffolder#129](https://github.com/svene/2026-11-29_tta-scaffolder/issues/129): `app/routes.ts` is a cross slice that uses every feature slice. Once it is fixed, row 11 loses its exception, and row 1, the slice bullet in step 3 and `references/add-page.md` follow the new route table.
-
 `references/add-page.md` and `references/openapi.md` were written by comparing generated projects; no skill test covers them. The Kubernetes example is checked by reading only; tta tried it on k3d.

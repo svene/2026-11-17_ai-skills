@@ -12,7 +12,7 @@ A green build says little about production: the deployment, the proxy settings a
 
 Walk the checklist over `inbound-http-json-vm`, `ui-hono` (`src/`, `browser/`, `test/`, `scripts/`, the pom and the `Dockerfile`), `application.properties`, `kubernetes/` and the user's own deployment files. The checklist is the table in step 4 of [SKILL.md](../SKILL.md) (27 rows; with `openapi=true`, some read as in [openapi.md](openapi.md#the-checklist)), and its output is the same filled-in table; fix nothing yet, step 3 asks first. A row marked in the table's Build column gets its verdict from that build: `build` when the test passed, a finding when it failed or is `@Disabled`.
 
-`diff -r -x node_modules -x node -x dist ui-hono target/tta/check/ui-hono` finds most of what rows 9, 12, 18 to 20 and 25 ask for: every difference is a change by the user, which is a finding or on purpose. Do the same for `cross/htmlrender/infra` (rows 13 to 15, 22 and 24), `application.properties` and `kubernetes/`. The templates, Receivers and view models of the feature slices have to be read, each one: rows 5, 7, 8, 11, 16, 21 and 23.
+`diff -r -x node_modules -x node -x dist ui-hono target/tta/check/ui-hono` finds most of what rows 9, 12, 18 to 20 and 25 ask for: every difference is a change by the user, which is a finding or on purpose. Do the same for `cross/htmlrender/infra` (rows 13 to 15, 22 and 24), `application.properties` and `kubernetes/`. The templates, Receivers and view models of the feature slices have to be read, each one: rows 5, 7, 8, 11 (before tta 2.3), 16, 21 and 23.
 
 Done when every checklist row is marked either finding or clean, or `build`; each finding names its file and line.
 

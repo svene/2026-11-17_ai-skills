@@ -8,7 +8,7 @@ choice ui htmx-hono
 has pom.xml '<module>inbound-http-json-vm</module>' "inbound-http-json-vm not in the parent's modules"
 for f in feature/reservation/ReservationActionReceiver.java feature/reservation/restaurant-page.ts \
          feature/order/kitchen-page.ts cross/htmlrender/app/UiPage.java \
-         cross/htmlrender/app/routes.ts cross/htmlrender/app/api.ts; do
+         feature/order/order-routes.ts routes.ts cross/htmlrender/app/api.ts; do
   [ -f $m/src/main/java/$p/$f ] || fail "missing $m/.../$f"
 done
 has inbound-http-jsonapi/src/main/java/$p/feature/reservation/ReservationReceiver.java 'must be at most 20' "the user's rule left the JSON API"

@@ -40,11 +40,14 @@ These steps are for tta 2.x without OpenAPI. With `openapi=true`, steps 3, 5, 6,
      ```
      With validation: `${attrs(vm.constraints.name, vm.messages.name)}`. No `type`, `required`, `min` or `maxlength` by hand, no error markup, no `hx-status`: the `form-problems` extension shows the problem details at the fields.
    - A form or a self-loading part inside a component that re-fetches goes into a block with `hx-morph-skip-children` and an `id` that names its record, as in `occupied-tables.ts`.
+   - A part of another feature slice loads itself, by its route name: `<div hx-get="${nameUrl("<Y>List")}" hx-trigger="load" hx-swap="outerHTML"></div>`. Never import from that slice, nor from `routes.ts`: `HtmxHonoConventionsTest` fails (since 2.3).
    - A link to a page is `<a href="<Page URL>">`. Never `hx-get` a page into `#app`, and never `hx-push-url` a component route.
    - Markup uses Bulma's classes, as the reservation form does: `field`/`control`/`label`/`input`, `button`.
 10. **Wire.**
-    - `routes.ts`: one `<RouteName>: {url: () => nameUrl("<RouteName>"), render: <RouteName>}` entry per route.
-    - `api.ts`: `export const <x>Api = new <X>ActionReceiverClient(urlOnly);`
+    - `<x>-routes.ts`, next to the templates: `export const <x>Routes = {…} satisfies Partial<Record<UiRouteName, RouteDefinition>>`, with one `<RouteName>: {url: () => nameUrl("<RouteName>"), render: <RouteName>}` entry per route; for one entity, `url: (id: number) => nameIdUrl("<RouteName>", id)`.
+    - `routes.ts`, in the root package: for a new feature, its import and `...<x>Routes`.
+    - In a project from tta before 2.3 there is no `<x>-routes.ts`: the entries go straight into `cross/htmlrender/app/routes.ts`.
+    - `api.ts`, in `cross.htmlrender.app`: `export const <x>Api = new <X>ActionReceiverClient(urlOnly);`
     - The page needs nothing more: `pages.ts`, the Menu and the shell follow from `UiPage`. Don't touch the shell.
 11. **Test.** `<X>UiTest` in `app-server`, shaped like `ReservationUiTest`, asserts:
     - each route answers its envelope (`route` and the VM's fields), a form's route its Field constraints
